@@ -74,7 +74,7 @@ async def create_bid(bid: Bid):
 # =====================================================
 
 @router.get("/{auction_id}/bids", response_model=List[Bid])
-async def list_bids(auction_id: str):
+async def list_bids(auction_id: int):
     """
     Retrieve all bids for a specific auction.
     """

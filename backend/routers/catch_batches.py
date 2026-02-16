@@ -61,14 +61,7 @@ async def create_catch_batch(batch: CatchBatch):
     "/{batch_id}/status",
     status_code=status.HTTP_200_OK,
 )
-async def update_catch_status(batch_id: str, status: str):
-    """
-    Update catch batch status.
-
-    Valid examples:
-    - stored
-    - auctioned
-    - transported
-    - spoiled
-    """
+@router.patch("/{batch_id}/status")
+async def update_status(batch_id: int, status: str):
     return await service.update_catch_status(batch_id, status)
+

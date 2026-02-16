@@ -14,8 +14,10 @@ from routers import (
     analytics,
     notifications,
 )
+
 from services.ml_service import ml_service
 from db import PostgresDB
+from agent.automation import AutomationEngine
 
 
 AGENT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -46,6 +48,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 # -------------------- Marine Routers --------------------
 
 app.include_router(vessels.router, prefix="/vessels", tags=["Vessels"])
@@ -57,7 +60,7 @@ app.include_router(analytics.router, prefix="/analytics", tags=["Analytics"])
 app.include_router(notifications.router, prefix="/notifications", tags=["Notifications"])
 
 
-# -------------------- Lifespan: Postgres Bootstrap --------------------
+# -------------------- Lifespan: DB Bootstrap + Automation --------------------
 
 @asynccontextmanager
 async def lifespan(app):
@@ -68,7 +71,7 @@ async def lifespan(app):
         # Vessels
         await conn.execute("""
         CREATE TABLE IF NOT EXISTS vessels (
-            id UUID PRIMARY KEY,
+            id SERIAL PRIMARY KEY,
             registration_number TEXT NOT NULL,
             owner_name TEXT NOT NULL,
             owner_phone TEXT,
@@ -82,7 +85,7 @@ async def lifespan(app):
         # Species
         await conn.execute("""
         CREATE TABLE IF NOT EXISTS species (
-            id UUID PRIMARY KEY,
+            id SERIAL PRIMARY KEY,
             name TEXT NOT NULL,
             category TEXT,
             avg_shelf_life_hours INTEGER,
@@ -94,9 +97,9 @@ async def lifespan(app):
         # Catch Batches
         await conn.execute("""
         CREATE TABLE IF NOT EXISTS catch_batches (
-            id UUID PRIMARY KEY,
-            vessel_id UUID REFERENCES vessels(id),
-            species_id UUID REFERENCES species(id),
+            id SERIAL PRIMARY KEY,
+            vessel_id INTEGER REFERENCES vessels(id),
+            species_id INTEGER REFERENCES species(id),
             catch_weight_kg REAL,
             catch_time TIMESTAMP,
             landing_port TEXT,
@@ -109,7 +112,7 @@ async def lifespan(app):
         # Cold Storage
         await conn.execute("""
         CREATE TABLE IF NOT EXISTS cold_storage_units (
-            id UUID PRIMARY KEY,
+            id SERIAL PRIMARY KEY,
             location TEXT,
             max_capacity_kg REAL,
             current_load_kg REAL,
@@ -120,8 +123,8 @@ async def lifespan(app):
         # Temperature Logs
         await conn.execute("""
         CREATE TABLE IF NOT EXISTS temperature_logs (
-            id UUID PRIMARY KEY,
-            storage_unit_id UUID REFERENCES cold_storage_units(id),
+            id SERIAL PRIMARY KEY,
+            storage_unit_id INTEGER REFERENCES cold_storage_units(id),
             recorded_temp REAL,
             timestamp TIMESTAMP
         );
@@ -130,7 +133,7 @@ async def lifespan(app):
         # Auctions
         await conn.execute("""
         CREATE TABLE IF NOT EXISTS auctions (
-            id UUID PRIMARY KEY,
+            id SERIAL PRIMARY KEY,
             port TEXT,
             auction_date DATE,
             base_price_per_kg REAL,
@@ -141,8 +144,8 @@ async def lifespan(app):
         # Bids
         await conn.execute("""
         CREATE TABLE IF NOT EXISTS bids (
-            id UUID PRIMARY KEY,
-            auction_id UUID REFERENCES auctions(id),
+            id SERIAL PRIMARY KEY,
+            auction_id INTEGER REFERENCES auctions(id),
             buyer_name TEXT,
             bid_price_per_kg REAL,
             quantity_kg REAL,
@@ -153,8 +156,8 @@ async def lifespan(app):
         # Spoilage Predictions
         await conn.execute("""
         CREATE TABLE IF NOT EXISTS spoilage_predictions (
-            id UUID PRIMARY KEY,
-            catch_batch_id UUID REFERENCES catch_batches(id),
+            id SERIAL PRIMARY KEY,
+            catch_batch_id INTEGER REFERENCES catch_batches(id),
             predicted_risk REAL,
             confidence_score REAL,
             recommended_action TEXT,
@@ -165,7 +168,7 @@ async def lifespan(app):
         # Notifications
         await conn.execute("""
         CREATE TABLE IF NOT EXISTS notifications_log (
-            id UUID PRIMARY KEY,
+            id SERIAL PRIMARY KEY,
             phone_number TEXT,
             message_type TEXT,
             message_body TEXT,
@@ -173,6 +176,10 @@ async def lifespan(app):
             created_at TIMESTAMP DEFAULT NOW()
         );
         """)
+
+    # Start Autonomous Monitoring AFTER DB ready
+    automation_engine = AutomationEngine()
+    automation_engine.start(interval_minutes=1)
 
     yield
 
@@ -185,6 +192,7 @@ app.router.lifespan_context = lifespan
 if not ml_service.is_ready():
     print("[ML] Warning: Marine ML models not loaded.")
 
+print(app.routes)
 
 # -------------------- Run --------------------
 

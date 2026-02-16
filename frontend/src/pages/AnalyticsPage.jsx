@@ -43,9 +43,13 @@ export default function AnalyticsPage() {
         try {
             const result = await evaluateSpoilage(
                 {
-                    catch_batch_id: evalForm.catch_batch_id,
-                    avg_temperature: parseFloat(evalForm.avg_temperature),
+                    catch_batch_id: parseInt(evalForm.catch_batch_id),
                     hours_since_catch: parseFloat(evalForm.hours_since_catch),
+                    hours_before_ice: 2,
+                    avg_storage_temp: parseFloat(evalForm.avg_temperature),
+                    temp_variance: 1.5,
+                    species_shelf_life: 48,
+                    weight_kg: 500,
                 },
                 token
             );

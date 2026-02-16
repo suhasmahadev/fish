@@ -17,10 +17,7 @@ service = MarineService(repo)
 # =====================================================
 
 @router.get("/spoilage/{batch_id}", response_model=SpoilagePrediction)
-async def get_spoilage(batch_id: str):
-    """
-    Retrieve spoilage prediction for a catch batch.
-    """
+async def get_spoilage(batch_id: int):
     return await service.get_spoilage_by_batch(batch_id)
 
 
@@ -29,21 +26,17 @@ async def get_spoilage(batch_id: str):
 # =====================================================
 
 class SpoilageRequest(BaseModel):
-    catch_batch_id: str
-    avg_temperature: float
+    catch_batch_id: int
     hours_since_catch: float
+    hours_before_ice: float
+    avg_storage_temp: float
+    temp_variance: float
+    species_shelf_life: float
+    weight_kg: float
 
 
 @router.post("/evaluate-spoilage")
 async def evaluate_spoilage(req: SpoilageRequest):
-    """
-    ML-based spoilage risk evaluation.
-
-    Uses:
-    - catch_batch_id
-    - avg_temperature
-    - hours_since_catch
-    """
 
     if not ml_service.is_ready():
         return {
@@ -51,15 +44,21 @@ async def evaluate_spoilage(req: SpoilageRequest):
             "message": "ML model not available. Train it first."
         }
 
-    result = ml_service.predict_spoilage_risk(
-        avg_temperature=req.avg_temperature,
+    # 🔥 Correct ML call
+    result = ml_service.predict_spoilage(
         hours_since_catch=req.hours_since_catch,
+        hours_before_ice=req.hours_before_ice,
+        avg_storage_temp=req.avg_storage_temp,
+        temp_variance=req.temp_variance,
+        species_shelf_life=req.species_shelf_life,
+        weight_kg=req.weight_kg,
     )
 
+    # Save prediction to DB
     prediction = SpoilagePrediction(
         catch_batch_id=req.catch_batch_id,
-        predicted_risk=result["risk_score"],
-        confidence_score=result["confidence"],
+        predicted_risk=result["predicted_risk"],
+        confidence_score=result["confidence_score"],
         recommended_action=result["recommended_action"],
     )
 
@@ -70,46 +69,9 @@ async def evaluate_spoilage(req: SpoilageRequest):
         "message": "Spoilage risk evaluated successfully",
         "data": result,
     }
+class StatusUpdateRequest(BaseModel):
+    status: str
 
-
-# =====================================================
-# 3️⃣ AUCTION PRICE RECOMMENDATION (ML)
-# =====================================================
-
-class AuctionPriceRequest(BaseModel):
-    species_name: str
-    catch_weight_kg: float
-    recent_avg_price: float
-    demand_index: float
-
-
-@router.post("/recommend-auction-price")
-async def recommend_auction_price(req: AuctionPriceRequest):
-    """
-    ML-based auction price recommendation.
-
-    Uses:
-    - species_name
-    - catch_weight_kg
-    - recent_avg_price
-    - demand_index
-    """
-
-    if not ml_service.is_ready():
-        return {
-            "success": False,
-            "message": "ML model not available. Train it first."
-        }
-
-    result = ml_service.recommend_price(
-        species_name=req.species_name,
-        catch_weight_kg=req.catch_weight_kg,
-        recent_avg_price=req.recent_avg_price,
-        demand_index=req.demand_index,
-    )
-
-    return {
-        "success": True,
-        "message": "Recommended auction price generated",
-        "data": result,
-    }
+@router.patch("/{batch_id}/status")
+async def update_status(batch_id: int, req: StatusUpdateRequest):
+    return await service.update_catch_status(batch_id, req.status)

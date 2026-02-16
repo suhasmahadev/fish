@@ -1,6 +1,10 @@
 from google.adk.agents import LlmAgent
 from .prompt import ROOT_AGENT_PROMPT
 from .tools import (
+
+    # ===============================
+    # CORE CRUD TOOLS
+    # ===============================
     register_vessel,
     list_all_vessels,
     add_species,
@@ -14,7 +18,20 @@ from .tools import (
     auto_flag_high_risk_batches,
     get_temperature_logs,
     list_notifications,
+
+    # ===============================
+    # INTELLIGENCE LAYER
+    # ===============================
+    learn_optimal_risk_threshold,
+    dynamic_auction_optimizer,
+    simulate_future_spoilage,
+    vessel_performance_trend_forecast,
+    decision_recommendation_engine,
+    auto_auction_pricing_advisor,
+    temperature_anomaly_detector,
+    vessel_efficiency_ranking,
 )
+
 from constants import AGENT_NAME, AGENT_DESCRIPTION, AGENT_MODEL
 
 
@@ -24,31 +41,34 @@ root_agent = LlmAgent(
     description=AGENT_DESCRIPTION,
     instruction=ROOT_AGENT_PROMPT,
     tools=[
-        # Vessel
+
+        # ===============================
+        # CORE OPERATIONS
+        # ===============================
         register_vessel,
         list_all_vessels,
-
-        # Species
         add_species,
         list_all_species,
-
-        # Catch
         register_catch_batch,
         list_catch_batches,
-
-        # Auction analytics
         get_total_auctions,
         get_total_bids_for_auction,
-
-        # Spoilage monitoring
         get_spoilage_prediction,
         get_high_risk_batches,
         auto_flag_high_risk_batches,
-
-        # Storage
         get_temperature_logs,
-
-        # Notifications
         list_notifications,
+
+        # ===============================
+        # DECISION & ANALYTICS
+        # ===============================
+        learn_optimal_risk_threshold,
+        dynamic_auction_optimizer,
+        simulate_future_spoilage,
+        vessel_performance_trend_forecast,
+        decision_recommendation_engine,
+        auto_auction_pricing_advisor,
+        temperature_anomaly_detector,
+        vessel_efficiency_ranking,
     ]
 )

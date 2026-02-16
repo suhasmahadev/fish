@@ -32,7 +32,7 @@ class MarineService:
     async def list_vessels(self) -> List[Vessel]:
         return await self.repo.list_vessels()
 
-    async def delete_vessel(self, vessel_id: str) -> dict:
+    async def delete_vessel(self, vessel_id: int) -> dict:
         deleted = await self.repo.delete_vessel(vessel_id)
         if deleted == 0:
             raise HTTPException(status_code=404, detail="Vessel not found")
@@ -71,7 +71,7 @@ class MarineService:
 
         return batches
 
-    async def update_catch_status(self, batch_id: str, status: str) -> dict:
+    async def update_catch_status(self, batch_id: int, status: str) -> dict:
         success = await self.repo.update_catch_status(batch_id, status)
 
         if not success:
@@ -97,7 +97,7 @@ class MarineService:
             temp = TemperatureLog(**temp)
         return await self.repo.log_temperature(temp)
 
-    async def get_temperature_logs(self, storage_id: str) -> List[TemperatureLog]:
+    async def get_temperature_logs(self, storage_id: int) -> List[TemperatureLog]:
         return await self.repo.get_temperature_logs(storage_id)
 
 
@@ -118,7 +118,7 @@ class MarineService:
             bid = Bid(**bid)
         return await self.repo.create_bid(bid)
 
-    async def list_bids(self, auction_id: str) -> List[Bid]:
+    async def list_bids(self, auction_id: int) -> List[Bid]:
         return await self.repo.list_bids_by_auction(auction_id)
 
 
@@ -133,7 +133,7 @@ class MarineService:
             prediction = SpoilagePrediction(**prediction)
         return await self.repo.create_spoilage_prediction(prediction)
 
-    async def get_spoilage_by_batch(self, batch_id: str) -> Optional[SpoilagePrediction]:
+    async def get_spoilage_by_batch(self, batch_id: int) -> Optional[SpoilagePrediction]:
         result = await self.repo.get_spoilage_by_batch(batch_id)
 
         if not result:
@@ -145,7 +145,7 @@ class MarineService:
 
 
     # =====================================================
-    # NOTIFICATIONS (Twilio logs)
+    # NOTIFICATIONS
     # =====================================================
 
     async def log_notification(self, notification: NotificationLog) -> NotificationLog:

@@ -1,6 +1,5 @@
 from typing import Optional, List
-from uuid import uuid4, UUID
-from datetime import datetime, timedelta, timezone, date
+from datetime import datetime, timezone
 
 from models.data_models import (
     Vessel, Species, CatchBatch,
@@ -25,13 +24,6 @@ def normalize_dt(dt):
     return dt
 
 
-def row_to_dict(row):
-    return {
-        k: str(v) if isinstance(v, UUID) else v
-        for k, v in dict(row).items()
-    }
-
-
 # =====================================================
 # MARINE FISHERY REPO
 # =====================================================
@@ -43,12 +35,13 @@ class MarineRepo:
     # =====================================================
 
     async def create_vessel(self, v: Vessel):
-        v.id = v.id or str(uuid4())
-
         async with PostgresDB.pool.acquire() as conn:
-            await conn.execute(
-                """INSERT INTO vessels VALUES ($1,$2,$3,$4,$5,$6,$7,NOW())""",
-                UUID(v.id),
+            row = await conn.fetchrow(
+                """INSERT INTO vessels
+                (registration_number, owner_name, owner_phone,
+                 vessel_type, capacity_kg, home_port)
+                VALUES ($1,$2,$3,$4,$5,$6)
+                RETURNING *""",
                 v.registration_number,
                 v.owner_name,
                 v.owner_phone,
@@ -56,17 +49,18 @@ class MarineRepo:
                 v.capacity_kg,
                 v.home_port,
             )
-        return v
+        return Vessel(**dict(row))
 
     async def list_vessels(self):
         async with PostgresDB.pool.acquire() as conn:
             rows = await conn.fetch("SELECT * FROM vessels")
-        return [Vessel(**row_to_dict(r)) for r in rows]
+        return [Vessel(**dict(r)) for r in rows]
 
-    async def delete_vessel(self, vessel_id: str):
+    async def delete_vessel(self, vessel_id: int):
         async with PostgresDB.pool.acquire() as conn:
             r = await conn.execute(
-                "DELETE FROM vessels WHERE id=$1", UUID(vessel_id)
+                "DELETE FROM vessels WHERE id=$1",
+                vessel_id,
             )
         return int(r.split()[-1])
 
@@ -76,24 +70,25 @@ class MarineRepo:
     # =====================================================
 
     async def create_species(self, s: Species):
-        s.id = s.id or str(uuid4())
-
         async with PostgresDB.pool.acquire() as conn:
-            await conn.execute(
-                """INSERT INTO species VALUES ($1,$2,$3,$4,$5,$6)""",
-                UUID(s.id),
+            row = await conn.fetchrow(
+                """INSERT INTO species
+                (name, category, avg_shelf_life_hours,
+                 ideal_temp_min, ideal_temp_max)
+                VALUES ($1,$2,$3,$4,$5)
+                RETURNING *""",
                 s.name,
                 s.category,
                 s.avg_shelf_life_hours,
                 s.ideal_temp_min,
                 s.ideal_temp_max,
             )
-        return s
+        return Species(**dict(row))
 
     async def list_species(self):
         async with PostgresDB.pool.acquire() as conn:
             rows = await conn.fetch("SELECT * FROM species")
-        return [Species(**row_to_dict(r)) for r in rows]
+        return [Species(**dict(r)) for r in rows]
 
 
     # =====================================================
@@ -101,17 +96,19 @@ class MarineRepo:
     # =====================================================
 
     async def create_catch_batch(self, c: CatchBatch):
-        c.id = c.id or str(uuid4())
         c.catch_time = normalize_dt(c.catch_time)
         c.ice_applied_time = normalize_dt(c.ice_applied_time)
 
         async with PostgresDB.pool.acquire() as conn:
-            await conn.execute(
-                """INSERT INTO catch_batches VALUES
-                ($1,$2,$3,$4,$5,$6,$7,$8,$9)""",
-                UUID(c.id),
-                UUID(c.vessel_id),
-                UUID(c.species_id),
+            row = await conn.fetchrow(
+                """INSERT INTO catch_batches
+                (vessel_id, species_id, catch_weight_kg,
+                 catch_time, landing_port, ice_applied_time,
+                 quality_grade, current_status)
+                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+                RETURNING *""",
+                c.vessel_id,
+                c.species_id,
                 c.catch_weight_kg,
                 c.catch_time,
                 c.landing_port,
@@ -119,19 +116,19 @@ class MarineRepo:
                 c.quality_grade,
                 c.current_status,
             )
-        return c
+        return CatchBatch(**dict(row))
 
     async def list_catch_batches(self):
         async with PostgresDB.pool.acquire() as conn:
             rows = await conn.fetch("SELECT * FROM catch_batches")
-        return [CatchBatch(**row_to_dict(r)) for r in rows]
+        return [CatchBatch(**dict(r)) for r in rows]
 
-    async def update_catch_status(self, batch_id: str, status: str):
+    async def update_catch_status(self, batch_id: int, status: str):
         async with PostgresDB.pool.acquire() as conn:
             r = await conn.execute(
                 "UPDATE catch_batches SET current_status=$1 WHERE id=$2",
                 status,
-                UUID(batch_id),
+                batch_id,
             )
         return r.endswith("1")
 
@@ -141,47 +138,47 @@ class MarineRepo:
     # =====================================================
 
     async def create_storage_unit(self, s: ColdStorageUnit):
-        s.id = s.id or str(uuid4())
-
         async with PostgresDB.pool.acquire() as conn:
-            await conn.execute(
-                """INSERT INTO cold_storage_units VALUES
-                ($1,$2,$3,$4,$5)""",
-                UUID(s.id),
+            row = await conn.fetchrow(
+                """INSERT INTO cold_storage_units
+                (location, max_capacity_kg,
+                 current_load_kg, current_temp)
+                VALUES ($1,$2,$3,$4)
+                RETURNING *""",
                 s.location,
                 s.max_capacity_kg,
                 s.current_load_kg,
                 s.current_temp,
             )
-        return s
+        return ColdStorageUnit(**dict(row))
 
     async def list_storage_units(self):
         async with PostgresDB.pool.acquire() as conn:
             rows = await conn.fetch("SELECT * FROM cold_storage_units")
-        return [ColdStorageUnit(**row_to_dict(r)) for r in rows]
+        return [ColdStorageUnit(**dict(r)) for r in rows]
 
     async def log_temperature(self, t: TemperatureLog):
-        t.id = t.id or str(uuid4())
         t.timestamp = normalize_dt(t.timestamp)
 
         async with PostgresDB.pool.acquire() as conn:
-            await conn.execute(
-                """INSERT INTO temperature_logs VALUES
-                ($1,$2,$3,$4)""",
-                UUID(t.id),
-                UUID(t.storage_unit_id),
+            row = await conn.fetchrow(
+                """INSERT INTO temperature_logs
+                (storage_unit_id, recorded_temp, timestamp)
+                VALUES ($1,$2,$3)
+                RETURNING *""",
+                t.storage_unit_id,
                 t.recorded_temp,
                 t.timestamp,
             )
-        return t
+        return TemperatureLog(**dict(row))
 
-    async def get_temperature_logs(self, storage_id: str):
+    async def get_temperature_logs(self, storage_id: int):
         async with PostgresDB.pool.acquire() as conn:
             rows = await conn.fetch(
                 "SELECT * FROM temperature_logs WHERE storage_unit_id=$1",
-                UUID(storage_id),
+                storage_id,
             )
-        return [TemperatureLog(**row_to_dict(r)) for r in rows]
+        return [TemperatureLog(**dict(r)) for r in rows]
 
 
     # =====================================================
@@ -189,50 +186,50 @@ class MarineRepo:
     # =====================================================
 
     async def create_auction(self, a: Auction):
-        a.id = a.id or str(uuid4())
-
         async with PostgresDB.pool.acquire() as conn:
-            await conn.execute(
-                """INSERT INTO auctions VALUES
-                ($1,$2,$3,$4,$5)""",
-                UUID(a.id),
+            row = await conn.fetchrow(
+                """INSERT INTO auctions
+                (port, auction_date,
+                 base_price_per_kg, recommended_price_per_kg)
+                VALUES ($1,$2,$3,$4)
+                RETURNING *""",
                 a.port,
                 a.auction_date,
                 a.base_price_per_kg,
                 a.recommended_price_per_kg,
             )
-        return a
+        return Auction(**dict(row))
 
     async def list_auctions(self):
         async with PostgresDB.pool.acquire() as conn:
             rows = await conn.fetch("SELECT * FROM auctions")
-        return [Auction(**row_to_dict(r)) for r in rows]
-
+        return [Auction(**dict(r)) for r in rows]
 
     async def create_bid(self, b: Bid):
-        b.id = b.id or str(uuid4())
         b.timestamp = normalize_dt(b.timestamp)
 
         async with PostgresDB.pool.acquire() as conn:
-            await conn.execute(
-                """INSERT INTO bids VALUES
-                ($1,$2,$3,$4,$5,$6)""",
-                UUID(b.id),
-                UUID(b.auction_id),
+            row = await conn.fetchrow(
+                """INSERT INTO bids
+                (auction_id, buyer_name,
+                 bid_price_per_kg, quantity_kg, timestamp)
+                VALUES ($1,$2,$3,$4,$5)
+                RETURNING *""",
+                b.auction_id,
                 b.buyer_name,
                 b.bid_price_per_kg,
                 b.quantity_kg,
                 b.timestamp,
             )
-        return b
+        return Bid(**dict(row))
 
-    async def list_bids_by_auction(self, auction_id: str):
+    async def list_bids_by_auction(self, auction_id: int):
         async with PostgresDB.pool.acquire() as conn:
             rows = await conn.fetch(
                 "SELECT * FROM bids WHERE auction_id=$1",
-                UUID(auction_id),
+                auction_id,
             )
-        return [Bid(**row_to_dict(r)) for r in rows]
+        return [Bid(**dict(r)) for r in rows]
 
 
     # =====================================================
@@ -240,49 +237,49 @@ class MarineRepo:
     # =====================================================
 
     async def create_spoilage_prediction(self, s: SpoilagePrediction):
-        s.id = s.id or str(uuid4())
-
         async with PostgresDB.pool.acquire() as conn:
-            await conn.execute(
-                """INSERT INTO spoilage_predictions VALUES
-                ($1,$2,$3,$4,$5,NOW())""",
-                UUID(s.id),
-                UUID(s.catch_batch_id),
+            row = await conn.fetchrow(
+                """INSERT INTO spoilage_predictions
+                (catch_batch_id, predicted_risk,
+                 confidence_score, recommended_action)
+                VALUES ($1,$2,$3,$4)
+                RETURNING *""",
+                s.catch_batch_id,
                 s.predicted_risk,
                 s.confidence_score,
                 s.recommended_action,
             )
-        return s
+        return SpoilagePrediction(**dict(row))
 
-    async def get_spoilage_by_batch(self, batch_id: str):
+    async def get_spoilage_by_batch(self, batch_id: int):
         async with PostgresDB.pool.acquire() as conn:
             row = await conn.fetchrow(
                 "SELECT * FROM spoilage_predictions WHERE catch_batch_id=$1",
-                UUID(batch_id),
+                batch_id,
             )
-        return SpoilagePrediction(**row_to_dict(row)) if row else None
+        return SpoilagePrediction(**dict(row)) if row else None
 
 
     # =====================================================
-    # NOTIFICATIONS (Twilio logs)
+    # NOTIFICATIONS
     # =====================================================
 
     async def log_notification(self, n: NotificationLog):
-        n.id = n.id or str(uuid4())
-
         async with PostgresDB.pool.acquire() as conn:
-            await conn.execute(
-                """INSERT INTO notifications_log VALUES
-                ($1,$2,$3,$4,$5,NOW())""",
-                UUID(n.id),
+            row = await conn.fetchrow(
+                """INSERT INTO notifications_log
+                (phone_number, message_type,
+                 message_body, status)
+                VALUES ($1,$2,$3,$4)
+                RETURNING *""",
                 n.phone_number,
                 n.message_type,
                 n.message_body,
                 n.status,
             )
-        return n
+        return NotificationLog(**dict(row))
 
     async def list_notifications(self):
         async with PostgresDB.pool.acquire() as conn:
             rows = await conn.fetch("SELECT * FROM notifications_log")
-        return [NotificationLog(**row_to_dict(r)) for r in rows]
+        return [NotificationLog(**dict(r)) for r in rows]

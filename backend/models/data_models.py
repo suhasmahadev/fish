@@ -1,12 +1,11 @@
 from pydantic import BaseModel, ConfigDict
 from typing import Optional
-from uuid import UUID
 from datetime import datetime, date
 
 
 class Vessel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    id: Optional[UUID] = None
+    id: Optional[int] = None
     registration_number: str
     owner_name: str
     owner_phone: Optional[str] = None
@@ -18,7 +17,7 @@ class Vessel(BaseModel):
 
 class Species(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    id: Optional[UUID] = None
+    id: Optional[int] = None
     name: str
     category: str
     avg_shelf_life_hours: int
@@ -28,9 +27,9 @@ class Species(BaseModel):
 
 class CatchBatch(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    id: Optional[UUID] = None
-    vessel_id: UUID
-    species_id: UUID
+    id: Optional[int] = None
+    vessel_id: int
+    species_id: int
     catch_weight_kg: float
     catch_time: datetime
     landing_port: str
@@ -41,7 +40,7 @@ class CatchBatch(BaseModel):
 
 class ColdStorageUnit(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    id: Optional[UUID] = None
+    id: Optional[int] = None
     location: str
     max_capacity_kg: float
     current_load_kg: float
@@ -50,15 +49,15 @@ class ColdStorageUnit(BaseModel):
 
 class TemperatureLog(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    id: Optional[UUID] = None
-    storage_unit_id: UUID
+    id: Optional[int] = None
+    storage_unit_id: int
     recorded_temp: float
     timestamp: datetime
 
 
 class Auction(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    id: Optional[UUID] = None
+    id: Optional[int] = None
     port: str
     auction_date: date
     base_price_per_kg: float
@@ -67,8 +66,8 @@ class Auction(BaseModel):
 
 class Bid(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    id: Optional[UUID] = None
-    auction_id: UUID
+    id: Optional[int] = None
+    auction_id: int
     buyer_name: str
     bid_price_per_kg: float
     quantity_kg: float
@@ -77,8 +76,8 @@ class Bid(BaseModel):
 
 class SpoilagePrediction(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    id: Optional[UUID] = None
-    catch_batch_id: UUID
+    id: Optional[int] = None
+    catch_batch_id: int
     predicted_risk: float
     confidence_score: float
     recommended_action: str
@@ -87,7 +86,7 @@ class SpoilagePrediction(BaseModel):
 
 class NotificationLog(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    id: Optional[UUID] = None
+    id: Optional[int] = None
     phone_number: str
     message_type: str
     message_body: str

@@ -75,9 +75,6 @@ async def log_temperature(temp: TemperatureLog):
 # 4️⃣ GET TEMPERATURE LOGS BY STORAGE UNIT
 # =====================================================
 
-@router.get("/{storage_id}/temperature", response_model=List[TemperatureLog])
-async def get_temperature_logs(storage_id: str):
-    """
-    Retrieve temperature logs for a specific storage unit.
-    """
+@router.get("/{storage_id}/temperature")
+async def get_temperature_logs(storage_id: int):
     return await service.get_temperature_logs(storage_id)
