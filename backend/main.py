@@ -3,6 +3,7 @@ import uvicorn
 from contextlib import asynccontextmanager
 
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from google.adk.cli.fast_api import get_fast_api_app
 
 from routers import (
@@ -13,6 +14,7 @@ from routers import (
     storage,
     analytics,
     notifications,
+    tts,
 )
 
 from services.ml_service import ml_service
@@ -58,6 +60,10 @@ app.include_router(auctions.router, prefix="/auctions", tags=["Auctions"])
 app.include_router(storage.router, prefix="/storage", tags=["Storage"])
 app.include_router(analytics.router, prefix="/analytics", tags=["Analytics"])
 app.include_router(notifications.router, prefix="/notifications", tags=["Notifications"])
+app.include_router(tts.router, prefix="/tts", tags=["TTS"])
+
+# Mount static files for TTS audio
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
 # -------------------- Lifespan: DB Bootstrap + Automation --------------------

@@ -10,6 +10,7 @@ import {
   uploadFile,
   BASE_URL,
 } from "../api/chatApi";
+import { speakText } from "../api/ttsApi";
 import {
   Mic,
   Paperclip,
@@ -22,7 +23,9 @@ import {
   Trash2,
   X,
   FileText,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Volume2,
+  VolumeX
 } from "lucide-react";
 
 // --- Helper Functions ---
@@ -136,6 +139,10 @@ export default function ChatPage() {
 
   const [recognition, setRecognition] = useState(null);
   const [isListening, setIsListening] = useState(false);
+
+  // TTS State
+  const [voiceEnabled, setVoiceEnabled] = useState(false);
+  const [selectedLanguage, setSelectedLanguage] = useState("en");
 
   const messagesEndRef = useRef(null);
 
@@ -392,6 +399,11 @@ export default function ChatPage() {
             attachments: replyAttachments,
           },
         ]);
+
+        // Auto-play TTS if voice is enabled
+        if (voiceEnabled && replyText) {
+          playTextToSpeech(replyText);
+        }
       } else {
         setMessages((prev) => [
           ...prev,
@@ -436,6 +448,18 @@ export default function ChatPage() {
     }
   }
 
+  async function playTextToSpeech(text) {
+    try {
+      const result = await speakText(text, selectedLanguage);
+      if (result.success && result.audio_url) {
+        const audio = new Audio(`${BASE_URL}${result.audio_url}`);
+        audio.play().catch(err => console.error("Audio playback error:", err));
+      }
+    } catch (error) {
+      console.error("TTS playback error:", error);
+    }
+  }
+
   return (
     <div style={{ display: 'flex', height: '100vh', background: 'var(--bg-light)', fontFamily: "'Inter', sans-serif" }}>
       {/* Inner Sidebar removed to avoid duplication */}
@@ -469,6 +493,50 @@ export default function ChatPage() {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            {/* Language Selector */}
+            <select
+              value={selectedLanguage}
+              onChange={(e) => setSelectedLanguage(e.target.value)}
+              style={{
+                padding: '6px 12px',
+                background: '#F5EFE6',
+                border: '1px solid #E0D2C2',
+                borderRadius: '8px',
+                color: '#6B3E2E',
+                fontSize: '0.85rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                outline: 'none'
+              }}
+            >
+              <option value="en">English</option>
+              <option value="hi">हिंदी</option>
+              <option value="kn">ಕನ್ನಡ</option>
+            </select>
+
+            {/* Voice Toggle */}
+            <button
+              onClick={() => setVoiceEnabled(!voiceEnabled)}
+              style={{
+                padding: '6px 14px',
+                background: voiceEnabled ? '#6B3E2E' : '#F5EFE6',
+                color: voiceEnabled ? '#fff' : '#6B3E2E',
+                borderRadius: '20px',
+                fontSize: '0.8rem',
+                fontWeight: 600,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                border: 'none',
+                cursor: 'pointer',
+                transition: 'all 0.2s'
+              }}
+            >
+              {voiceEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+              {voiceEnabled ? 'Voice On' : 'Voice Off'}
+            </button>
+
+            {/* Voice Input Indicator (Existing) */}
             <div style={{
               padding: '6px 14px',
               background: '#F5EFE6',

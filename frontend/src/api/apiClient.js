@@ -1,6 +1,6 @@
 // src/api/apiClient.js
 
-const BASE_URL = "http://127.0.0.1:8080"; // FastAPI backend
+export const BASE_URL = "http://127.0.0.1:8080"; // FastAPI backend
 
 // Helper to build full URL from a relative path
 export function buildURL(path) {
