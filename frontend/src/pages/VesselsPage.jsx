@@ -94,10 +94,10 @@ export default function VesselsPage() {
 
                 {/* Header */}
                 <div style={{ marginBottom: "2rem" }}>
-                    <h2 style={{ fontSize: "1.8rem", fontWeight: 700, color: "#3E2723", marginBottom: "0.5rem" }}>
+                    <h2 style={{ fontSize: "1.8rem", fontWeight: 700, color: "var(--text-on-dark)", marginBottom: "0.5rem" }}>
                         Vessels Management
                     </h2>
-                    <p style={{ color: "#8D6E63" }}>
+                    <p style={{ color: "var(--muted)" }}>
                         Register and manage your fishing fleet
                     </p>
                 </div>
@@ -133,7 +133,7 @@ export default function VesselsPage() {
                                         border: "1px solid #EAEAEA",
                                         outline: "none",
                                         fontSize: "0.95rem",
-                                        color: "#3E2723",
+                                        color: "var(--text-on-dark)",
                                         background: "#FAFAFA"
                                     }}
                                 />
@@ -153,7 +153,7 @@ export default function VesselsPage() {
                                         border: "1px solid #EAEAEA",
                                         outline: "none",
                                         fontSize: "0.95rem",
-                                        color: "#3E2723",
+                                        color: "var(--text-on-dark)",
                                         background: "#FAFAFA"
                                     }}
                                 />
@@ -172,7 +172,7 @@ export default function VesselsPage() {
                                         border: "1px solid #EAEAEA",
                                         outline: "none",
                                         fontSize: "0.95rem",
-                                        color: "#3E2723",
+                                        color: "var(--text-on-dark)",
                                         background: "#FAFAFA"
                                     }}
                                 />
@@ -192,7 +192,7 @@ export default function VesselsPage() {
                                         border: "1px solid #EAEAEA",
                                         outline: "none",
                                         fontSize: "0.95rem",
-                                        color: "#3E2723",
+                                        color: "var(--text-on-dark)",
                                         background: "#FAFAFA"
                                     }}
                                 />
@@ -213,7 +213,7 @@ export default function VesselsPage() {
                                         border: "1px solid #EAEAEA",
                                         outline: "none",
                                         fontSize: "0.95rem",
-                                        color: "#3E2723",
+                                        color: "var(--text-on-dark)",
                                         background: "#FAFAFA"
                                     }}
                                 />
@@ -233,7 +233,7 @@ export default function VesselsPage() {
                                         border: "1px solid #EAEAEA",
                                         outline: "none",
                                         fontSize: "0.95rem",
-                                        color: "#3E2723",
+                                        color: "var(--text-on-dark)",
                                         background: "#FAFAFA"
                                     }}
                                 />
@@ -272,7 +272,7 @@ export default function VesselsPage() {
                         alignItems: "flex-start",
                         gap: "10px"
                     }}>
-                        <div style={{ color: "#8D6E63", marginTop: "2px" }}><i className="fa-regular fa-lightbulb"></i></div>
+                        <div style={{ color: "var(--muted)", marginTop: "2px" }}><i className="fa-regular fa-lightbulb"></i></div>
                         <p style={{ fontSize: "0.85rem", color: "#616161", lineHeight: 1.5, margin: 0 }}>
                             <strong>Note:</strong> Accurately registering vessel capacity helps the AI optimize catch batch allocations and prevent overloading.
                         </p>
@@ -300,7 +300,7 @@ export default function VesselsPage() {
                                 boxShadow: "0 2px 4px rgba(0,0,0,0.02)"
                             }}>
                                 <div className="log-info">
-                                    <h3 style={{ margin: "0 0 10px 0", color: "#3E2723" }}>{vessel.registration_number}</h3>
+                                    <h3 style={{ margin: "0 0 10px 0", color: "var(--text-on-dark)" }}>{vessel.registration_number}</h3>
                                     <div style={{ fontSize: "0.9rem", color: "#5D4037", display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                         <p><strong>Owner:</strong> {vessel.owner_name}</p>
                                         <p><strong>Type:</strong> {vessel.vessel_type}</p>

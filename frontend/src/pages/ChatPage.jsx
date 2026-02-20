@@ -1,101 +1,66 @@
 // src/pages/ChatPage.jsx
-import { useEffect, useState, useRef } from "react";
-import { Link } from "react-router-dom";
+import React, { useState, useEffect, useRef } from "react";
+import {
+  Bot,
+  Send,
+  Plus,
+  Trash2,
+  MessageSquare,
+  ImageIcon,
+  FileText,
+  Paperclip,
+  X,
+  Mic,
+  Volume2,
+  VolumeX,
+  CheckCircle2,
+  AlertCircle,
+  Activity
+} from "lucide-react";
+import { mapEventsToMessages } from "../utils/eventMapper";
+import { isExcelLike, fileToInlineData } from "../utils/fileHelpers";
+import { motion, AnimatePresence } from "framer-motion";
+
+// --- API Service Calls (Mocked or imported from your apiClient) ---
 import {
   listSessions,
   createSession,
-  deleteSession,
   getSession,
+  deleteSession,
   sendMessageStream,
   uploadFile,
-  BASE_URL,
+  BASE_URL
 } from "../api/chatApi";
 import { speakText } from "../api/ttsApi";
-import {
-  Mic,
-  Paperclip,
-  Send,
-  Plus,
-  MessageSquare,
-  Bot,
-  Anchor,
-  Search,
-  Trash2,
-  X,
-  FileText,
-  Image as ImageIcon,
-  Volume2,
-  VolumeX
-} from "lucide-react";
 
-// --- Helper Functions ---
-
-function mapEventsToMessages(events = []) {
-  const msgs = [];
-  for (const ev of events) {
-    const content = ev.content;
-    if (!content) continue;
-    const role = content.role || "model";
-    const parts = content.parts || [];
-
-    const text = parts
-      .map((p) => p.text || "")
-      .join(" ")
-      .trim();
-
-    const attachments = parts
-      .filter((p) => p.inlineData)
-      .map((p) => p.inlineData);
-
-    if (!text && attachments.length === 0) continue;
-
-    msgs.push({ role, text, attachments });
-  }
-  return msgs;
-}
-
-function isExcelLike(file) {
-  if (!file) return false;
-  const t = file.type || "";
-  const name = file.name || "";
-  return (
-    t.includes("excel") ||
-    t.includes("spreadsheet") ||
-    t.includes("csv") ||
-    name.toLowerCase().endsWith(".xlsx") ||
-    name.toLowerCase().endsWith(".xls") ||
-    name.toLowerCase().endsWith(".csv")
-  );
-}
-
-async function fileToInlineData(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const result = e.target.result; // data URL
-      const base64 = String(result).split(",")[1] || "";
-      resolve({
-        data: base64,
-        displayName: file.name,
-        mimeType: file.type || "application/octet-stream",
-      });
-    };
-    reader.onerror = (err) => reject(err);
-    reader.readAsDataURL(file);
-  });
-}
 
 // --- Components ---
 
 function ChatMessageText({ text }) {
   if (!text) return null;
 
+  const [openSection, setOpenSection] = useState(null);
+
   // Detect URLs like: /service_images/xxxxx.png
   const imageRegex = /\/service_images\/\S+\.(png|jpg|jpeg|gif|webp)/gi;
   const matches = text.match(imageRegex) || [];
 
   // Remove URLs from plain text so they don’t show as raw strings
-  const cleanedText = text.replace(imageRegex, "").trim();
+  let cleanedText = text.replace(imageRegex, "").trim();
+
+  // Parse reasoning tags
+  const reasoningRegex = /\[(PLAN|DATA FETCH|CALCULATIONS|VALIDATION|DECISION|CONFIDENCE)\]([\s\S]*?)\[\/\1\]/gi;
+  const reasoningBlocks = [];
+  let match;
+  while ((match = reasoningRegex.exec(cleanedText)) !== null) {
+    reasoningBlocks.push({
+      type: match[1],
+      content: match[2].trim()
+    });
+  }
+
+  // Remove reasoning blocks from main text
+  cleanedText = cleanedText.replace(reasoningRegex, "").trim();
 
   const toAbsoluteUrl = (path) => {
     if (!path) return "";
@@ -105,18 +70,83 @@ function ChatMessageText({ text }) {
     return `${BASE_URL}${path}`;
   };
 
+  const getIconForType = (type) => {
+    if (type === 'DECISION' || type === 'CONFIDENCE') return <CheckCircle2 size={14} color="var(--success)" />;
+    if (type === 'VALIDATION' && reasoningBlocks.some(b => b.content.includes("Failed"))) return <AlertCircle size={14} color="var(--error)" />;
+    return <Activity size={14} color="var(--accent)" />;
+  };
+
   return (
     <div className="chat-content">
-      {cleanedText && <p style={{ lineHeight: 1.6 }}>{cleanedText}</p>}
+      {cleanedText && <p style={{ lineHeight: 1.6, marginBottom: reasoningBlocks.length ? '12px' : 0 }}>{cleanedText}</p>}
+
+      {reasoningBlocks.length > 0 && (
+        <div className="reasoning-traces" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          {reasoningBlocks.map((block, idx) => {
+            const isOpen = openSection === idx;
+            return (
+              <div key={idx} style={{
+                background: 'rgba(11, 30, 45, 0.4)',
+                borderRadius: '8px',
+                border: '1px solid var(--glass-border)',
+                overflow: 'hidden'
+              }}>
+                <div
+                  onClick={() => setOpenSection(isOpen ? null : idx)}
+                  style={{
+                    padding: '8px 12px',
+                    fontSize: '0.85rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    color: 'var(--accent)',
+                    userSelect: 'none',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                    background: isOpen ? 'rgba(0, 194, 209, 0.1)' : 'transparent',
+                    transition: 'background 0.2s'
+                  }}
+                >
+                  {getIconForType(block.type)}
+                  {block.type}
+                </div>
+                <AnimatePresence>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      style={{ overflow: 'hidden' }}
+                    >
+                      <pre style={{
+                        margin: 0,
+                        whiteSpace: 'pre-wrap',
+                        fontFamily: 'monospace',
+                        color: 'var(--text-on-dark)',
+                        background: 'rgba(0,0,0,0.2)',
+                        padding: '12px',
+                        fontSize: '0.8rem',
+                        borderTop: '1px solid rgba(0, 194, 209, 0.1)'
+                      }}>
+                        {block.content}
+                      </pre>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )
+          })}
+        </div>
+      )}
 
       {matches.length > 0 && (
-        <div style={{ display: 'flex', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '8px', marginTop: '12px', flexWrap: 'wrap' }}>
           {matches.map((src, idx) => (
             <img
               key={idx}
               src={toAbsoluteUrl(src)}
               alt={`Service Image ${idx + 1}`}
-              style={{ maxWidth: '200px', borderRadius: '8px', border: '1px solid #E0D2C2' }}
+              style={{ maxWidth: '200px', borderRadius: '8px', border: '1px solid var(--accent)' }}
             />
           ))}
         </div>
@@ -461,35 +491,38 @@ export default function ChatPage() {
   }
 
   return (
-    <div style={{ display: 'flex', height: '100vh', background: 'var(--bg-light)', fontFamily: "'Inter', sans-serif" }}>
-      {/* Inner Sidebar removed to avoid duplication */}
+    <div style={{ display: 'flex', height: '100vh', background: 'transparent', fontFamily: "'Inter', sans-serif" }}>
+      {/* Sidebar removed to avoid duplication */}
 
       {/* Main Content */}
       <main style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100vh', overflow: 'hidden' }}>
 
         {/* Top Header */}
-        <header style={{
+        <header className="glass-panel" style={{
           height: '72px',
           padding: '0 2rem',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderBottom: '1px solid rgba(0,0,0,0.03)',
-          background: '#FBF9F5'
+          borderBottom: '1px solid var(--glass-border)',
+          zIndex: 10
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <div style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '50%',
-              background: '#4B2E2B',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              <Bot size={24} color="#F5EFE6" />
-            </div>
-            <h1 style={{ fontSize: '1.4rem', color: '#4B2E2B', fontWeight: 700, margin: '0 0 2px 0', fontFamily: "'Poppins', sans-serif" }}>Marine Fishery Agent</h1>
+            <motion.div
+              whileHover={{ rotate: 180 }}
+              transition={{ duration: 0.5 }}
+              style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%',
+                background: 'var(--accent)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}>
+              <Bot size={24} color="var(--bg-dark)" />
+            </motion.div>
+            <h1 style={{ fontSize: '1.4rem', color: 'var(--text-on-dark)', fontWeight: 700, margin: '0 0 2px 0', fontFamily: "'Poppins', sans-serif" }}>Intelligence Node</h1>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
@@ -499,10 +532,10 @@ export default function ChatPage() {
               onChange={(e) => setSelectedLanguage(e.target.value)}
               style={{
                 padding: '6px 12px',
-                background: '#F5EFE6',
-                border: '1px solid #E0D2C2',
+                background: 'rgba(0,0,0,0.2)',
+                border: '1px solid var(--glass-border)',
                 borderRadius: '8px',
-                color: '#6B3E2E',
+                color: 'var(--text-on-dark)',
                 fontSize: '0.85rem',
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -515,111 +548,115 @@ export default function ChatPage() {
             </select>
 
             {/* Voice Toggle */}
-            <button
+            <motion.button
+              whileHover={{ scale: 1.05 }}
               onClick={() => setVoiceEnabled(!voiceEnabled)}
               style={{
                 padding: '6px 14px',
-                background: voiceEnabled ? '#6B3E2E' : '#F5EFE6',
-                color: voiceEnabled ? '#fff' : '#6B3E2E',
+                background: voiceEnabled ? 'var(--accent)' : 'rgba(0,0,0,0.2)',
+                color: voiceEnabled ? 'var(--bg-dark)' : 'var(--text-on-dark)',
                 borderRadius: '20px',
                 fontSize: '0.8rem',
                 fontWeight: 600,
                 display: 'flex',
                 alignItems: 'center',
                 gap: '6px',
-                border: 'none',
+                border: '1px solid var(--glass-border)',
                 cursor: 'pointer',
                 transition: 'all 0.2s'
               }}
             >
               {voiceEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
               {voiceEnabled ? 'Voice On' : 'Voice Off'}
-            </button>
+            </motion.button>
 
-            {/* Voice Input Indicator (Existing) */}
+            {/* Voice Input Indicator */}
             <div style={{
               padding: '6px 14px',
-              background: '#F5EFE6',
+              background: 'rgba(0,0,0,0.2)',
+              border: '1px solid var(--glass-border)',
               borderRadius: '20px',
-              color: '#6B3E2E',
+              color: 'var(--accent)',
               fontSize: '0.8rem',
               fontWeight: 600,
               display: 'flex',
               alignItems: 'center',
               gap: '6px'
             }}>
-              <Mic size={14} /> Voice Ready
+              <Mic size={14} /> Ready
             </div>
-            <button
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
               onClick={handleNewSession}
-              className="btn"
+              className="glow-edge"
               style={{
-                background: '#6B3E2E',
-                color: '#fff',
+                background: 'var(--bg-dark)',
+                color: 'var(--accent)',
+                border: '1px solid var(--accent)',
                 padding: '8px 16px',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px',
                 borderRadius: '10px',
-                fontSize: '0.9rem'
+                fontSize: '0.9rem',
+                cursor: 'pointer'
               }}
             >
-              <Plus size={16} /> New Session
-            </button>
+              <Plus size={16} /> New Trace
+            </motion.button>
           </div>
         </header>
 
         {/* Chat Area - Card Container */}
-        <div style={{ flex: 1, padding: '2rem', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+        <div style={{ flex: 1, padding: '2rem', display: 'flex', flexDirection: 'row', gap: '2rem', overflow: 'hidden' }}>
 
-          <div style={{
-            flex: 1,
-            background: '#fff',
+          <div className="glass-panel" style={{
+            flex: 2,
             borderRadius: '16px',
-            border: '1px solid rgba(0,0,0,0.05)',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.02)',
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
-            maxWidth: '1200px',
-            width: '100%',
-            margin: '0 auto'
+            height: '100%'
           }}>
             {/* Messages Area */}
             <div style={{ flex: 1, overflowY: 'auto', padding: '2rem' }}>
 
               {/* Welcome / Empty State */}
               {messages.length === 0 && (
-                <div style={{
-                  display: 'flex',
-                  gap: '16px',
-                  maxWidth: '600px',
-                  margin: '0',
-                  padding: '24px',
-                  border: '1px solid rgba(0,0,0,0.05)',
-                  borderRadius: '16px',
-                  background: '#FAFAFA'
-                }}>
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  style={{
+                    display: 'flex',
+                    gap: '16px',
+                    maxWidth: '600px',
+                    margin: '0',
+                    padding: '24px',
+                    border: '1px solid var(--glass-border)',
+                    borderRadius: '16px',
+                    background: 'rgba(0,0,0,0.2)'
+                  }}>
                   <div style={{
                     width: '40px',
                     height: '40px',
                     borderRadius: '50%',
-                    background: '#E8DCCB',
+                    background: 'var(--bg-dark)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#4B2E2B'
+                    color: 'var(--accent)'
                   }}>
                     <Bot size={20} />
                   </div>
                   <div>
-                    <h3 style={{ fontSize: '1rem', color: '#4B2E2B', marginBottom: '8px' }}>Marine Fishery Agent</h3>
-                    <p style={{ fontSize: '0.9rem', color: '#666', lineHeight: 1.5 }}>
-                      I'm here to help you manage your vessels, catch batches, and auctions.
-                      Try asking about "spoilage risks" or "active vessels".
+                    <h3 style={{ fontSize: '1rem', color: 'var(--accent)', marginBottom: '8px' }}>Orchestration Core</h3>
+                    <p style={{ fontSize: '0.9rem', color: 'var(--text-on-dark)', lineHeight: 1.5, opacity: 0.8 }}>
+                      System initialized. Ready to execute multi-step planning, economic optimization, and batch analysis.
+                      Try asking: "Should I store or auction batch 1?"
                     </p>
                   </div>
-                </div>
+                </motion.div>
               )}
 
               {/* Messages Loop */}
@@ -631,27 +668,30 @@ export default function ChatPage() {
                   justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start'
                 }}>
                   {m.role !== 'user' && (
-                    <div style={{
-                      width: '36px',
-                      height: '36px',
-                      borderRadius: '50%',
-                      background: '#E8DCCB', // Agent Color
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: '#4B2E2B',
-                      flexShrink: 0
-                    }}>
+                    <motion.div
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      style={{
+                        width: '36px',
+                        height: '36px',
+                        borderRadius: '50%',
+                        background: 'var(--accent)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'var(--bg-dark)',
+                        flexShrink: 0
+                      }}>
                       <Bot size={18} />
-                    </div>
+                    </motion.div>
                   )}
 
                   <div style={{
-                    background: m.role === 'user' ? '#F5EFE6' : 'transparent',
+                    background: m.role === 'user' ? 'rgba(0, 194, 209, 0.15)' : 'transparent',
                     padding: m.role === 'user' ? '16px 20px' : '0 10px',
                     borderRadius: m.role === 'user' ? '20px 20px 0 20px' : '0',
                     maxWidth: '70%',
-                    color: '#3E2723'
+                    color: m.role === 'user' ? 'var(--text-on-dark)' : 'var(--text-on-dark)'
                   }}>
                     {/* Attachments */}
                     {m.attachments && m.attachments.length > 0 && (
@@ -661,11 +701,12 @@ export default function ChatPage() {
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '6px',
-                            background: '#fff',
+                            background: 'rgba(0,0,0,0.2)',
                             padding: '4px 8px',
                             borderRadius: '6px',
                             fontSize: '0.8rem',
-                            border: '1px solid rgba(0,0,0,0.1)'
+                            border: '1px solid var(--glass-border)',
+                            color: 'var(--accent)'
                           }}>
                             <Paperclip size={12} /> {att.displayName || "Attachment"}
                           </div>
@@ -677,10 +718,23 @@ export default function ChatPage() {
                 </div>
               ))}
               <div ref={messagesEndRef} />
+
+              {/* Agent "Thinking" state */}
+              {loading && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  style={{ display: 'flex', gap: '8px', alignItems: 'center', color: 'var(--accent)', padding: '10px' }}
+                >
+                  <motion.div animate={{ scale: [1, 1.2, 1] }} transition={{ repeat: Infinity, duration: 1 }} style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--accent)' }} />
+                  <motion.div animate={{ scale: [1, 1.2, 1] }} transition={{ repeat: Infinity, duration: 1, delay: 0.2 }} style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--accent)' }} />
+                  <motion.div animate={{ scale: [1, 1.2, 1] }} transition={{ repeat: Infinity, duration: 1, delay: 0.4 }} style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--accent)' }} />
+                </motion.div>
+              )}
             </div>
 
             {/* Input Area */}
-            <div style={{ padding: '24px', borderTop: '1px solid rgba(0,0,0,0.05)' }}>
+            <div style={{ padding: '24px', borderTop: '1px solid var(--glass-border)', background: 'rgba(0,0,0,0.1)' }}>
               {filePreview && (
                 <div style={{
                   display: 'flex',
@@ -688,18 +742,20 @@ export default function ChatPage() {
                   gap: '12px',
                   marginBottom: '12px',
                   padding: '8px 12px',
-                  background: '#F5F5F5',
+                  background: 'rgba(0,0,0,0.3)',
+                  border: '1px solid var(--glass-border)',
                   borderRadius: '8px',
-                  width: 'fit-content'
+                  width: 'fit-content',
+                  color: 'var(--text-on-dark)'
                 }}>
                   {filePreview.type === 'image' ? (
-                    <ImageIcon size={16} color="#666" />
+                    <ImageIcon size={16} color="var(--accent)" />
                   ) : (
-                    <FileText size={16} color="#666" />
+                    <FileText size={16} color="var(--accent)" />
                   )}
-                  <span style={{ fontSize: '0.85rem', color: '#444' }}>{filePreview.name}</span>
+                  <span style={{ fontSize: '0.85rem' }}>{filePreview.name}</span>
                   <button onClick={clearFile} style={{ border: 'none', background: 'transparent', cursor: 'pointer', marginLeft: '8px' }}>
-                    <X size={14} color="#999" />
+                    <X size={14} color="var(--error)" />
                   </button>
                 </div>
               )}
@@ -708,19 +764,21 @@ export default function ChatPage() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '12px',
-                background: '#FBF9F5',
-                border: '1px solid #EAEAEA',
+                background: 'rgba(11, 30, 45, 0.6)',
+                border: '1px solid var(--glass-border)',
                 borderRadius: '12px',
                 padding: '12px 16px',
-                boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.01)'
+                boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.1)'
               }}>
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
                   type="button"
                   onClick={handleVoiceClick}
                   style={{
                     border: 'none',
-                    background: isListening ? '#FFEBEE' : '#F0EBE0',
-                    color: isListening ? '#D32F2F' : '#6B3E2E',
+                    background: isListening ? 'rgba(255, 107, 107, 0.2)' : 'rgba(0, 194, 209, 0.1)',
+                    color: isListening ? 'var(--error)' : 'var(--accent)',
                     width: '36px',
                     height: '36px',
                     borderRadius: '50%',
@@ -732,53 +790,136 @@ export default function ChatPage() {
                   }}
                 >
                   <Mic size={18} />
-                </button>
+                </motion.button>
 
                 <label style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
                   <input type="file" hidden onChange={handleFileChange} />
-                  <div style={{ color: '#8D6E63' }}><Paperclip size={20} /></div>
+                  <motion.div whileHover={{ scale: 1.1 }} style={{ color: 'var(--muted)' }}><Paperclip size={20} /></motion.div>
                 </label>
 
                 <input
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask about inventory, sales, or warehouses..."
+                  placeholder="Ask about inventory, sales, or execution planning..."
                   style={{
                     flex: 1,
                     border: 'none',
                     background: 'transparent',
                     fontSize: '1rem',
-                    color: '#3E2723',
+                    color: 'var(--text-on-dark)',
                     outline: 'none',
                     padding: '0 8px'
                   }}
                 />
 
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
                   type="submit"
                   disabled={loading}
+                  className="glow-edge"
                   style={{
                     border: 'none',
-                    background: loading ? '#A1887F' : '#8B6B64',
-                    color: '#fff',
+                    background: loading ? 'rgba(255,255,255,0.1)' : 'var(--accent)',
+                    color: 'var(--bg-dark)',
                     padding: '10px 20px',
                     borderRadius: '8px',
                     cursor: loading ? 'not-allowed' : 'pointer',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '8px',
-                    fontWeight: 500
+                    fontWeight: 600
                   }}
                 >
                   <Send size={16} /> Send
-                </button>
+                </motion.button>
               </form>
-              <div style={{ textAlign: 'center', marginTop: '12px', fontSize: '0.75rem', color: '#9E9E9E' }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  AI can make mistakes. Please verify important data.
-                </span>
-              </div>
+            </div>
+          </div>
+
+          {/* Right Sidebar: Execution Timeline */}
+          <div className="glass-panel" style={{
+            flex: 1,
+            maxWidth: '350px',
+            borderRadius: '16px',
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+            height: '100%',
+            padding: '1.5rem'
+          }}>
+            <h3 style={{ fontSize: '1.1rem', color: 'var(--accent)', borderBottom: '1px solid var(--glass-border)', paddingBottom: '12px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Activity size={18} />
+              Execution Timeline
+            </h3>
+            <div style={{ overflowY: 'auto', flex: 1, display: 'flex', flexDirection: 'column', gap: '16px', paddingRight: '12px' }}>
+              {messages.flatMap((m, msgIdx) => {
+                if (m.role === 'user') return [];
+                const reasoningRegex = /\[(PLAN|DATA FETCH|CALCULATIONS|VALIDATION|DECISION|CONFIDENCE)\]([\s\S]*?)\[\/\1\]/gi;
+                const matches = [...m.text.matchAll(reasoningRegex)];
+                return matches.map((match, blockIdx) => {
+                  const type = match[1];
+                  const content = match[2];
+                  const isError = type === 'VALIDATION' && content.includes("Failed");
+                  const isComplete = type === 'DECISION' || type === 'CONFIDENCE';
+
+                  return (
+                    <motion.div
+                      key={`timeline-${msgIdx}-${blockIdx}`}
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: blockIdx * 0.1 }}
+                      style={{
+                        display: 'flex',
+                        gap: '12px',
+                        position: 'relative'
+                      }}
+                    >
+                      {/* Line connector */}
+                      <div style={{
+                        position: 'absolute',
+                        left: '11px',
+                        top: '24px',
+                        bottom: '-16px',
+                        width: '2px',
+                        background: 'var(--glass-border)',
+                        zIndex: 1
+                      }} />
+
+                      <div style={{
+                        width: '24px',
+                        height: '24px',
+                        borderRadius: '50%',
+                        background: isError ? 'var(--error)' : (isComplete ? 'var(--success)' : 'var(--bg-dark)'),
+                        border: `2px solid ${isError ? 'var(--error)' : (isComplete ? 'var(--success)' : 'var(--accent)')}`,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        zIndex: 2,
+                        flexShrink: 0,
+                        color: isError || isComplete ? 'var(--bg-dark)' : 'var(--accent)'
+                      }}>
+                        {isComplete ? <CheckCircle2 size={12} /> : (isError ? <AlertCircle size={12} /> : <Activity size={12} />)}
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--accent)', marginBottom: '4px' }}>
+                          {type}
+                        </div>
+                        <div style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.6)', lineHeight: 1.4, wordBreak: 'break-word', whiteSpace: 'pre-wrap', maxHeight: '100px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {content.slice(0, 100)}{content.length > 100 ? '...' : ''}
+                        </div>
+                      </div>
+                    </motion.div>
+                  );
+                });
+              })}
+              {messages.length > 0 && messages.some(m => /\[PLAN\]/gi.test(m.text)) && !loading && (
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ textAlign: 'center', padding: '12px 0', fontSize: '0.8rem', color: 'var(--muted)' }}>
+                  <CheckCircle2 size={16} style={{ margin: '0 auto 4px' }} />
+                  Execution Confirmed
+                </motion.div>
+              )}
             </div>
           </div>
 

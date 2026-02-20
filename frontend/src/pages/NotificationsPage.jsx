@@ -1,103 +1,9 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
+import { motion, AnimatePresence } from "framer-motion";
+import { Bell, Send, Clock, CheckCircle2, XCircle, AlertCircle, RefreshCw, Smartphone, ListFilter } from "lucide-react";
 import { getAllNotifications, createNotification } from "../api/notificationsApi.js";
 import "../styles/logs.css";
-
-// --- Styles (Alventory / Marine Fishery Theme) ---
-const pageContainerStyle = {
-    padding: "0",
-    minHeight: "calc(100vh - 64px)",
-    background: "transparent",
-    fontFamily: "'Inter', sans-serif"
-};
-
-const contentWrapperStyle = {
-    maxWidth: "1200px",
-    margin: "0 auto",
-    display: "grid",
-    gridTemplateColumns: "1fr 1fr",
-    gap: "2rem",
-    alignItems: "start"
-};
-
-const headerStyle = {
-    marginBottom: "2rem",
-    maxWidth: "1200px",
-    margin: "0 auto 2rem auto"
-};
-
-const titleStyle = {
-    fontSize: "1.8rem",
-    fontWeight: "700",
-    color: "#3E2723",
-    marginBottom: "0.5rem"
-};
-
-const subtitleStyle = {
-    color: "#8D6E63",
-    fontSize: "0.95rem"
-};
-
-const cardStyle = {
-    background: "#FFFFFF",
-    borderRadius: "12px",
-    boxShadow: "0 2px 8px rgba(0,0,0,0.05)",
-    padding: "2rem",
-    border: "1px solid #EFEBE9"
-};
-
-const sectionTitleStyle = {
-    fontSize: "1.25rem",
-    fontWeight: "600",
-    color: "#3E2723",
-    marginBottom: "1.5rem"
-};
-
-const labelStyle = {
-    display: "block",
-    fontWeight: "500",
-    color: "#4E342E",
-    marginBottom: "0.5rem",
-    fontSize: "0.9rem"
-};
-
-const inputStyle = {
-    width: "100%",
-    padding: "0.75rem 1rem",
-    borderRadius: "8px",
-    border: "1px solid #E0E0E0",
-    background: "#F5F5F5",
-    color: "#333",
-    fontSize: "0.95rem",
-    outline: "none",
-    transition: "all 0.2s ease"
-};
-
-const buttonStyle = {
-    width: "100%",
-    padding: "0.85rem",
-    background: "#5D4037",
-    color: "#fff",
-    border: "none",
-    borderRadius: "8px",
-    fontSize: "1rem",
-    fontWeight: "600",
-    cursor: "pointer",
-    marginTop: "1rem",
-    transition: "background 0.2s"
-};
-
-const listContainerStyle = {
-    ...cardStyle,
-    maxHeight: "600px",
-    overflowY: "auto"
-};
-
-const listItemStyle = {
-    padding: "1rem",
-    borderBottom: "1px solid #EEE",
-    marginBottom: "0.5rem"
-};
 
 function formatDateTime(dateString) {
     if (!dateString) return "N/A";
@@ -164,33 +70,57 @@ export default function NotificationsPage() {
     }
 
     return (
-        <div className="logs-page" style={pageContainerStyle}>
+        <div className="logs-page" style={{ padding: "0", minHeight: "calc(100vh - 64px)", background: "transparent", fontFamily: "'Inter', sans-serif" }}>
             {/* Header */}
-            <div style={headerStyle}>
-                <h2 style={titleStyle}>Notifications Center</h2>
-                <p style={subtitleStyle}>Send alerts and comprehensive message logs</p>
-            </div>
+            <motion.div
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                style={{ marginBottom: "2rem", maxWidth: "1200px", margin: "0 auto 2rem auto", display: 'flex', alignItems: 'center', gap: '12px' }}
+            >
+                <div style={{ background: 'var(--accent)', padding: '12px', borderRadius: '12px', color: 'var(--bg-dark)' }}>
+                    <Bell size={28} />
+                </div>
+                <div>
+                    <h2 style={{ fontSize: "1.8rem", fontWeight: 700, color: "var(--text-on-dark)", marginBottom: "0.2rem" }}>
+                        Notifications Center
+                    </h2>
+                    <p style={{ color: "var(--muted)", margin: 0 }}>
+                        Send alerts and comprehensive message logs
+                    </p>
+                </div>
+            </motion.div>
 
-            <div style={contentWrapperStyle}>
+            <div style={{ maxWidth: "1200px", margin: "0 auto", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2rem", alignItems: "start" }}>
                 {/* LEFT COLUMN: Send Notification Form */}
-                <div style={cardStyle}>
-                    <h3 style={sectionTitleStyle}>Send New Notification</h3>
+                <motion.div
+                    className="glass-panel"
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.1 }}
+                    style={{ borderRadius: "16px", padding: "2rem" }}
+                >
+                    <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "var(--accent)", marginBottom: "1.5rem", display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <Send size={18} /> Send New Notification
+                    </h3>
                     <form onSubmit={handleCreate}>
                         <div style={{ marginBottom: "1.25rem" }}>
-                            <label style={labelStyle}>Phone Number *</label>
-                            <input
-                                style={inputStyle}
-                                required
-                                value={form.phone_number}
-                                onChange={(e) => setForm({ ...form, phone_number: e.target.value })}
-                                placeholder="+1 234 567 8900"
-                            />
+                            <label style={{ display: "block", fontWeight: 600, color: "var(--muted)", marginBottom: "0.5rem", fontSize: "0.9rem" }}>Phone Number <span style={{ color: "var(--error)" }}>*</span></label>
+                            <div style={{ position: 'relative' }}>
+                                <div style={{ position: 'absolute', left: '12px', top: '12px', color: 'var(--muted)' }}><Smartphone size={18} /></div>
+                                <input
+                                    style={{ width: "100%", padding: "12px 12px 12px 40px", borderRadius: "8px", border: "1px solid var(--glass-border)", background: "rgba(0,0,0,0.2)", color: "var(--text-on-dark)", fontSize: "0.95rem", outline: "none", transition: "all 0.2s ease" }}
+                                    required
+                                    value={form.phone_number}
+                                    onChange={(e) => setForm({ ...form, phone_number: e.target.value })}
+                                    placeholder="+1 234 567 8900"
+                                />
+                            </div>
                         </div>
 
                         <div style={{ marginBottom: "1.25rem" }}>
-                            <label style={labelStyle}>Message Type *</label>
+                            <label style={{ display: "block", fontWeight: 600, color: "var(--muted)", marginBottom: "0.5rem", fontSize: "0.9rem" }}>Message Type <span style={{ color: "var(--error)" }}>*</span></label>
                             <input
-                                style={inputStyle}
+                                style={{ width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid var(--glass-border)", background: "rgba(0,0,0,0.2)", color: "var(--text-on-dark)", fontSize: "0.95rem", outline: "none", transition: "all 0.2s ease" }}
                                 required
                                 value={form.message_type}
                                 onChange={(e) => setForm({ ...form, message_type: e.target.value })}
@@ -199,9 +129,9 @@ export default function NotificationsPage() {
                         </div>
 
                         <div style={{ marginBottom: "1.25rem" }}>
-                            <label style={labelStyle}>Message Body *</label>
+                            <label style={{ display: "block", fontWeight: 600, color: "var(--muted)", marginBottom: "0.5rem", fontSize: "0.9rem" }}>Message Body <span style={{ color: "var(--error)" }}>*</span></label>
                             <textarea
-                                style={{ ...inputStyle, minHeight: "100px", resize: "vertical" }}
+                                style={{ width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid var(--glass-border)", background: "rgba(0,0,0,0.2)", color: "var(--text-on-dark)", fontSize: "0.95rem", outline: "none", transition: "all 0.2s ease", minHeight: "100px", resize: "vertical" }}
                                 required
                                 value={form.message_body}
                                 onChange={(e) => setForm({ ...form, message_body: e.target.value })}
@@ -210,9 +140,9 @@ export default function NotificationsPage() {
                         </div>
 
                         <div style={{ marginBottom: "1.5rem" }}>
-                            <label style={labelStyle}>Status *</label>
+                            <label style={{ display: "block", fontWeight: 600, color: "var(--muted)", marginBottom: "0.5rem", fontSize: "0.9rem" }}>Status <span style={{ color: "var(--error)" }}>*</span></label>
                             <select
-                                style={inputStyle}
+                                style={{ width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid var(--glass-border)", background: "rgba(0,0,0,0.2)", color: "var(--text-on-dark)", fontSize: "0.95rem", outline: "none", transition: "all 0.2s ease", cursor: 'pointer' }}
                                 value={form.status}
                                 onChange={(e) => setForm({ ...form, status: e.target.value })}
                             >
@@ -222,67 +152,144 @@ export default function NotificationsPage() {
                             </select>
                         </div>
 
-                        <button type="submit" style={buttonStyle}>
-                            Send Notification
-                        </button>
+                        <motion.button
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
+                            type="submit"
+                            style={{ width: "100%", padding: "12px", background: "var(--accent)", color: "var(--bg-dark)", border: "none", borderRadius: "8px", fontSize: "1rem", fontWeight: 700, cursor: "pointer", marginTop: "1rem", transition: "background 0.2s", display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px' }}
+                        >
+                            <Send size={18} /> Send Notification
+                        </motion.button>
                     </form>
-                </div>
+                </motion.div>
 
                 {/* RIGHT COLUMN: Notification History List */}
-                <div style={listContainerStyle}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
-                        <h3 style={{ ...sectionTitleStyle, marginBottom: 0 }}>Recent Activity</h3>
-                        <button
+                <motion.div
+                    className="glass-panel"
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.2 }}
+                    style={{ borderRadius: "16px", padding: "2rem", maxHeight: "600px", overflowY: "auto", display: 'flex', flexDirection: 'column' }}
+                >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem", position: 'sticky', top: 0, background: 'rgba(5, 15, 25, 0.8)', backdropFilter: 'blur(10px)', paddingBottom: '1rem', zIndex: 10 }}>
+                        <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "var(--accent)", marginBottom: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <ListFilter size={18} /> Recent Activity
+                        </h3>
+                        <motion.button
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
                             onClick={loadNotifications}
+                            disabled={loading}
                             style={{
-                                background: "transparent",
-                                border: "1px solid #D7CCC8",
-                                padding: "0.4rem 0.8rem",
-                                borderRadius: "6px",
-                                color: "#5D4037",
-                                cursor: "pointer",
-                                fontSize: "0.85rem"
+                                background: "rgba(0,0,0,0.2)",
+                                border: "1px solid var(--glass-border)",
+                                padding: "6px 12px",
+                                borderRadius: "8px",
+                                color: "var(--text-on-dark)",
+                                cursor: loading ? "not-allowed" : "pointer",
+                                fontSize: "0.85rem",
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '6px',
+                                opacity: loading ? 0.7 : 1
                             }}
                         >
-                            Refresh
-                        </button>
+                            <RefreshCw size={14} className={loading ? "spin" : ""} /> Refresh
+                        </motion.button>
                     </div>
 
-                    {loading && <p style={{ color: "#666", textAlign: "center" }}>Loading history...</p>}
-                    {error && <p style={{ color: "red", textAlign: "center" }}>{error}</p>}
-
-                    {!loading && notifications.length === 0 && (
-                        <p style={{ color: "#999", textAlign: "center", padding: "2rem" }}>No notifications found.</p>
-                    )}
-
-                    <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-                        {notifications.map((notif) => (
-                            <div key={notif.id || Math.random()} style={listItemStyle}>
-                                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.25rem" }}>
-                                    <span style={{ fontWeight: "600", color: "#3E2723" }}>{notif.message_type}</span>
-                                    <span style={{ fontSize: "0.8rem", color: "#999" }}>{formatDateTime(notif.created_at)}</span>
-                                </div>
-                                <p style={{ fontSize: "0.9rem", color: "#555", margin: "0.25rem 0" }}>
-                                    {notif.message_body}
-                                </p>
-                                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "0.5rem" }}>
-                                    <span style={{ fontSize: "0.8rem", color: "#795548" }}>To: {notif.phone_number}</span>
-                                    <span style={{
-                                        fontSize: "0.75rem",
-                                        padding: "2px 8px",
-                                        borderRadius: "12px",
-                                        background: notif.status === 'failed' ? '#FFEBEE' : '#E8F5E9',
-                                        color: notif.status === 'failed' ? '#C62828' : '#2E7D32',
-                                        fontWeight: "600",
-                                        textTransform: "capitalize"
-                                    }}>
-                                        {notif.status}
-                                    </span>
-                                </div>
-                            </div>
-                        ))}
+                    <div style={{ flex: 1, position: 'relative' }}>
+                        <AnimatePresence mode="wait">
+                            {loading ? (
+                                <motion.div
+                                    key="loading"
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0 }}
+                                    style={{ color: "var(--muted)", textAlign: "center", padding: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}
+                                >
+                                    <RefreshCw size={24} className="spin" color="var(--accent)" />
+                                    Loading history...
+                                </motion.div>
+                            ) : error ? (
+                                <motion.div
+                                    key="error"
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0 }}
+                                    style={{ color: "var(--error)", textAlign: "center", padding: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}
+                                >
+                                    <AlertCircle size={24} />
+                                    {error}
+                                </motion.div>
+                            ) : notifications.length === 0 ? (
+                                <motion.div
+                                    key="empty"
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0 }}
+                                    style={{ color: "var(--muted)", textAlign: "center", padding: "2rem", display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}
+                                >
+                                    <Bell size={24} style={{ opacity: 0.5 }} />
+                                    No notifications found.
+                                </motion.div>
+                            ) : (
+                                <motion.div
+                                    key="list"
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0 }}
+                                    style={{ display: "flex", flexDirection: "column", gap: "12px" }}
+                                >
+                                    {notifications.map((notif, idx) => (
+                                        <motion.div
+                                            key={notif.id || Math.random()}
+                                            initial={{ opacity: 0, y: 10 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{ delay: idx * 0.05 }}
+                                            whileHover={{ scale: 1.01, backgroundColor: 'rgba(0,0,0,0.3)' }}
+                                            style={{ padding: "1.25rem", borderRadius: '12px', border: "1px solid var(--glass-border)", background: 'rgba(0,0,0,0.2)', transition: 'background 0.2s' }}
+                                        >
+                                            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.5rem" }}>
+                                                <span style={{ fontWeight: 600, color: "var(--accent)", display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                    {notif.message_type === 'Alert' ? <AlertCircle size={14} color="var(--error)" /> : <Bell size={14} />}
+                                                    {notif.message_type}
+                                                </span>
+                                                <span style={{ fontSize: "0.8rem", color: "var(--muted)", display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                                    <Clock size={12} /> {formatDateTime(notif.created_at)}
+                                                </span>
+                                            </div>
+                                            <p style={{ fontSize: "0.95rem", color: "var(--text-on-dark)", margin: "0.5rem 0", lineHeight: 1.5 }}>
+                                                {notif.message_body}
+                                            </p>
+                                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "1rem", paddingTop: '0.75rem', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                                                <span style={{ fontSize: "0.85rem", color: "var(--muted)", display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                                    <Smartphone size={14} /> {notif.phone_number}
+                                                </span>
+                                                <span style={{
+                                                    fontSize: "0.75rem",
+                                                    padding: "4px 10px",
+                                                    borderRadius: "20px",
+                                                    background: notif.status === 'failed' ? 'rgba(255,107,107,0.1)' : notif.status === 'pending' ? 'rgba(255,193,7,0.1)' : 'rgba(0, 194, 209, 0.1)',
+                                                    color: notif.status === 'failed' ? 'var(--error)' : notif.status === 'pending' ? '#FFC107' : 'var(--success)',
+                                                    border: `1px solid ${notif.status === 'failed' ? 'rgba(255,107,107,0.3)' : notif.status === 'pending' ? 'rgba(255,193,7,0.3)' : 'rgba(0, 194, 209, 0.3)'}`,
+                                                    fontWeight: 600,
+                                                    textTransform: "capitalize",
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: '4px'
+                                                }}>
+                                                    {notif.status === 'failed' ? <XCircle size={12} /> : notif.status === 'pending' ? <Clock size={12} /> : <CheckCircle2 size={12} />}
+                                                    {notif.status}
+                                                </span>
+                                            </div>
+                                        </motion.div>
+                                    ))}
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
                     </div>
-                </div>
+                </motion.div>
             </div>
         </div>
     );

@@ -67,10 +67,10 @@ export default function SpeciesPage() {
             <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
                 {/* Header */}
                 <div style={{ marginBottom: "2rem" }}>
-                    <h2 style={{ fontSize: "1.8rem", fontWeight: 700, color: "#3E2723", marginBottom: "0.5rem" }}>
+                    <h2 style={{ fontSize: "1.8rem", fontWeight: 700, color: "var(--text-on-dark)", marginBottom: "0.5rem" }}>
                         Species Management
                     </h2>
-                    <p style={{ color: "#8D6E63" }}>
+                    <p style={{ color: "var(--muted)" }}>
                         Configure fish species, retention policies, and storage parameters
                     </p>
                 </div>
@@ -106,7 +106,7 @@ export default function SpeciesPage() {
                                         border: "1px solid #EAEAEA",
                                         outline: "none",
                                         fontSize: "0.95rem",
-                                        color: "#3E2723",
+                                        color: "var(--text-on-dark)",
                                         background: "#FAFAFA"
                                     }}
                                 />
@@ -127,7 +127,7 @@ export default function SpeciesPage() {
                                         border: "1px solid #EAEAEA",
                                         outline: "none",
                                         fontSize: "0.95rem",
-                                        color: "#3E2723",
+                                        color: "var(--text-on-dark)",
                                         background: "#FAFAFA"
                                     }}
                                 />
@@ -148,7 +148,7 @@ export default function SpeciesPage() {
                                         border: "1px solid #EAEAEA",
                                         outline: "none",
                                         fontSize: "0.95rem",
-                                        color: "#3E2723",
+                                        color: "var(--text-on-dark)",
                                         background: "#FAFAFA"
                                     }}
                                 />
@@ -170,7 +170,7 @@ export default function SpeciesPage() {
                                         border: "1px solid #EAEAEA",
                                         outline: "none",
                                         fontSize: "0.95rem",
-                                        color: "#3E2723",
+                                        color: "var(--text-on-dark)",
                                         background: "#FAFAFA"
                                     }}
                                 />
@@ -192,7 +192,7 @@ export default function SpeciesPage() {
                                         border: "1px solid #EAEAEA",
                                         outline: "none",
                                         fontSize: "0.95rem",
-                                        color: "#3E2723",
+                                        color: "var(--text-on-dark)",
                                         background: "#FAFAFA"
                                     }}
                                 />
@@ -230,7 +230,7 @@ export default function SpeciesPage() {
                         alignItems: "flex-start",
                         gap: "10px"
                     }}>
-                        <div style={{ color: "#8D6E63", marginTop: "2px" }}><i className="fa-regular fa-lightbulb"></i></div>
+                        <div style={{ color: "var(--muted)", marginTop: "2px" }}><i className="fa-regular fa-lightbulb"></i></div>
                         <p style={{ fontSize: "0.85rem", color: "#616161", lineHeight: 1.5, margin: 0 }}>
                             <strong>Note:</strong> Temperature ranges are critical for spoliage analysis. Ensure these are accurate to industry standards.
                         </p>
@@ -258,7 +258,7 @@ export default function SpeciesPage() {
                                 boxShadow: "0 2px 4px rgba(0,0,0,0.02)"
                             }}>
                                 <div className="log-info">
-                                    <h3 style={{ margin: "0 0 10px 0", color: "#3E2723", fontSize: '1.1rem' }}>{sp.name}</h3>
+                                    <h3 style={{ margin: "0 0 10px 0", color: "var(--text-on-dark)", fontSize: '1.1rem' }}>{sp.name}</h3>
                                     <div style={{ fontSize: "0.9rem", color: "#5D4037", display: 'flex', flexDirection: 'column', gap: '6px' }}>
                                         <p><strong>Category:</strong> {sp.category}</p>
                                         <p><strong>Shelf Life:</strong> {sp.avg_shelf_life_hours} hours</p>

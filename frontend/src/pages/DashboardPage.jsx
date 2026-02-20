@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useLocation, Link, useSearchParams } from "react-router-dom";
+import { motion } from "framer-motion";
 import "../styles/logs.css";
 import {
     Anchor,
@@ -78,8 +79,8 @@ export default function DashboardPage() {
             path: "/dashboard/notifications",
         },
         {
-            title: "Agent Console",
-            description: "Chat with AI agent for intelligent assistance",
+            title: "Intelligence Node",
+            description: "Chat with the agent for orchestration and execution planning",
             icon: Brain,
             path: "/chat",
         },
@@ -98,18 +99,15 @@ export default function DashboardPage() {
     return (
         <div style={{ height: '100%' }}>
 
-            {/* Header Removed as per request */}
-
-
-
             {/* Agent Input Capsule */}
-            <div
+            <motion.div
+                className="glass-panel"
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
                 style={{
-                    background: '#4B2E2B',
                     borderRadius: "16px",
                     padding: "24px",
                     marginBottom: "3rem",
-                    boxShadow: "0 8px 30px rgba(75, 46, 43, 0.15)",
                     position: 'relative',
                     overflow: 'hidden'
                 }}
@@ -122,7 +120,7 @@ export default function DashboardPage() {
                     width: '300px',
                     height: '300px',
                     borderRadius: '50%',
-                    background: 'rgba(232, 220, 203, 0.05)',
+                    background: 'radial-gradient(circle, rgba(0,245,212,0.15) 0%, transparent 70%)',
                     pointerEvents: 'none'
                 }} />
 
@@ -130,18 +128,17 @@ export default function DashboardPage() {
                     <label
                         htmlFor="agent-query"
                         style={{
-                            display: "block",
-                            color: "#E8DCCB",
-                            fontWeight: "600",
-                            marginBottom: "12px",
-                            fontSize: "1.1rem",
                             display: 'flex',
                             alignItems: 'center',
-                            gap: '8px'
+                            gap: '8px',
+                            color: "var(--accent)",
+                            fontWeight: "600",
+                            marginBottom: "12px",
+                            fontSize: "1.1rem"
                         }}
                     >
                         <Brain size={20} />
-                        Ask the Marine Agent
+                        Consult orchestration node
                     </label>
                     <div style={{ display: "flex", gap: "12px" }}>
                         <input
@@ -149,85 +146,104 @@ export default function DashboardPage() {
                             type="text"
                             value={agentQuery}
                             onChange={(e) => setAgentQuery(e.target.value)}
-                            placeholder="e.g., What's the status of my latest catch batch?"
+                            placeholder="e.g., Should I store or auction batch 12?"
                             style={{
                                 flex: 1,
                                 padding: "16px 24px",
                                 borderRadius: "12px",
-                                border: "1px solid #6B3E2E",
+                                border: "1px solid var(--glass-border)",
                                 fontSize: "16px",
                                 outline: "none",
-                                background: "#2A2422",
-                                color: "#F5EFE6",
-                                boxShadow: "inset 0 2px 4px rgba(0,0,0,0.1)"
+                                background: "rgba(0,0,0,0.3)",
+                                color: "var(--text-on-dark)",
+                                boxShadow: "inset 0 2px 4px rgba(0,0,0,0.2)"
                             }}
                         />
-                        <button
+                        <motion.button
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            className="glow-edge"
                             type="submit"
-                            className="btn"
                             style={{
-                                background: "#E8DCCB",
-                                color: "#4B2E2B",
+                                background: "var(--accent)",
+                                color: "var(--bg-dark)",
                                 padding: "0 32px",
-                                fontSize: "1rem"
+                                fontSize: "1rem",
+                                borderRadius: "12px",
+                                fontWeight: 700,
+                                border: 'none',
+                                cursor: 'pointer'
                             }}
                         >
-                            Ask
-                        </button>
+                            Execute
+                        </motion.button>
                     </div>
                 </form>
-            </div>
+            </motion.div>
 
             {/* Module Cards Grid */}
             <div style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-                gap: '24px'
+                gap: '24px',
+                perspective: '1000px'
             }}>
-                {gridModules.map((module) => (
-                    <div
+                {gridModules.map((module, idx) => (
+                    <motion.div
                         key={module.path}
+                        className="glass-panel"
                         onClick={() => navigate(module.path)}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: idx * 0.05 }}
+                        whileHover={{
+                            scale: 1.02,
+                            rotateX: 2,
+                            rotateY: -2,
+                            boxShadow: '0 20px 40px rgba(0, 194, 209, 0.3)'
+                        }}
                         style={{
-                            background: '#fff',
                             borderRadius: '16px',
                             padding: '24px',
-                            boxShadow: '0 4px 12px rgba(0,0,0,0.03)',
-                            border: '1px solid rgba(0,0,0,0.03)',
                             cursor: 'pointer',
                             display: 'flex',
                             flexDirection: 'column',
                             justifyContent: 'space-between',
                             minHeight: '220px',
-                            transition: 'all 0.3s ease',
                             position: 'relative',
-                            overflow: 'hidden'
-                        }}
-                        onMouseEnter={(e) => {
-                            e.currentTarget.style.transform = 'translateY(-4px)';
-                            e.currentTarget.style.boxShadow = '0 12px 24px rgba(0,0,0,0.08)';
-                        }}
-                        onMouseLeave={(e) => {
-                            e.currentTarget.style.transform = 'translateY(0)';
-                            e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.03)';
+                            overflow: 'hidden',
+                            transformStyle: 'preserve-3d'
                         }}
                     >
-                        <div>
+                        {/* Hover flare */}
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            whileHover={{ opacity: 1 }}
+                            style={{
+                                position: 'absolute',
+                                inset: 0,
+                                background: 'radial-gradient(circle at center, rgba(0,245,212,0.1) 0%, transparent 70%)',
+                                pointerEvents: 'none'
+                            }}
+                        />
+
+                        <div style={{ transform: 'translateZ(20px)' }}>
                             <div style={{
                                 width: '48px',
                                 height: '48px',
-                                background: '#F5EFE6',
+                                background: 'rgba(0, 194, 209, 0.15)',
+                                border: '1px solid var(--glass-border)',
                                 borderRadius: '12px',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 marginBottom: '1.5rem',
-                                color: '#4B2E2B'
+                                color: 'var(--muted)'
                             }}>
                                 <module.icon size={24} strokeWidth={1.5} />
                             </div>
-                            <h3 style={{ fontSize: '1.25rem', marginBottom: '0.75rem', color: '#1C1715' }}>{module.title}</h3>
-                            <p style={{ fontSize: '0.9rem', color: '#8B6B64', lineHeight: 1.5, marginBottom: '2rem' }}>
+                            <h3 style={{ fontSize: '1.25rem', marginBottom: '0.75rem', color: 'var(--accent)' }}>{module.title}</h3>
+                            <p style={{ fontSize: '0.9rem', color: 'rgba(255,255,255,0.7)', lineHeight: 1.5, marginBottom: '2rem' }}>
                                 {module.description}
                             </p>
                         </div>
@@ -239,12 +255,13 @@ export default function DashboardPage() {
                             fontSize: '0.8rem',
                             fontWeight: 600,
                             letterSpacing: '1px',
-                            color: '#8B6B64',
-                            textTransform: 'uppercase'
+                            color: 'var(--muted)',
+                            textTransform: 'uppercase',
+                            transform: 'translateZ(30px)'
                         }}>
-                            ACCESS MODULE <ArrowRight size={14} />
+                            ACCESS NODE <ArrowRight size={14} />
                         </div>
-                    </div>
+                    </motion.div>
                 ))}
             </div>
         </div>

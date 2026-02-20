@@ -30,6 +30,7 @@ from .tools import (
     auto_auction_pricing_advisor,
     temperature_anomaly_detector,
     vessel_efficiency_ranking,
+    orchestrate_batch_decision,
 )
 
 from constants import AGENT_NAME, AGENT_DESCRIPTION, AGENT_MODEL
@@ -70,5 +71,6 @@ root_agent = LlmAgent(
         auto_auction_pricing_advisor,
         temperature_anomaly_detector,
         vessel_efficiency_ranking,
+        orchestrate_batch_decision,
     ]
 )

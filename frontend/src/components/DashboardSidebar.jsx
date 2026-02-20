@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import { useState } from "react";
 import {
     Home,
     Bot,
@@ -9,124 +10,171 @@ import {
     Warehouse,
     CreditCard,
     Move,
-    Activity,
     Anchor
 } from "lucide-react";
 
 export default function DashboardSidebar() {
     const location = useLocation();
     const path = location.pathname;
+    const [hoveredItem, setHoveredItem] = useState(null);
 
     const menuItems = [
         { name: 'Home', icon: Home, path: '/dashboard' },
         { name: 'AI Agent', icon: Bot, path: '/chat' },
-        { name: 'Vessels', icon: Anchor, path: '/dashboard/vessels' }, // Mapped from Product
-        { name: 'Species', icon: Layers, path: '/dashboard/species' }, // Mapped from Category
-        { name: 'Catch', icon: ClipboardList, path: '/dashboard/catch' }, // Mapped from Inventory
+        { name: 'Vessels', icon: Anchor, path: '/dashboard/vessels' },
+        { name: 'Species', icon: Layers, path: '/dashboard/species' },
+        { name: 'Catch', icon: ClipboardList, path: '/dashboard/catch' },
         { name: 'Analytics', icon: BarChart2, path: '/dashboard/analytics' },
         { name: 'Storage', icon: Warehouse, path: '/dashboard/storage' },
-        { name: 'Auctions', icon: CreditCard, path: '/dashboard/auctions' }, // Mapped from Billing
-        { name: 'Notifs', icon: Move, path: '/dashboard/notifications' }, // Mapped from Movement
+        { name: 'Auctions', icon: CreditCard, path: '/dashboard/auctions' },
+        { name: 'Notifs', icon: Move, path: '/dashboard/notifications' },
     ];
 
     return (
         <aside style={{
             width: '260px',
-            background: '#F3EFE0', // Beige sidebar
+            background: 'var(--bg-medium)',
             height: '100vh',
-            padding: '2rem 1.5rem',
+            padding: '2rem 1.25rem',
             display: 'flex',
             flexDirection: 'column',
-            borderRight: '1px solid rgba(0,0,0,0.05)',
+            borderRight: '1px solid var(--glass-border)',
             position: 'fixed',
             left: 0,
-            top: 0
+            top: 0,
+            zIndex: 100,
+            boxShadow: '4px 0 24px rgba(0, 229, 255, 0.04)'
         }}>
             {/* Brand */}
-            <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '3rem', paddingLeft: '0.5rem', textDecoration: 'none' }}>
-                <div style={{
-                    width: '32px',
-                    height: '32px',
-                    background: '#3E2723',
-                    borderRadius: '8px',
+            <Link
+                to="/"
+                style={{
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'center'
+                    gap: '10px',
+                    marginBottom: '2.5rem',
+                    paddingLeft: '0.5rem',
+                    textDecoration: 'none'
+                }}
+            >
+                <div style={{
+                    width: '36px',
+                    height: '36px',
+                    background: 'linear-gradient(135deg, var(--accent), var(--accent-violet))',
+                    borderRadius: '10px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 0 12px rgba(0,229,255,0.35)',
+                    flexShrink: 0
                 }}>
-                    <Anchor size={18} color="#F5EFE6" />
+                    <Anchor size={18} color="#fff" />
                 </div>
                 <span style={{
-                    fontSize: '1.2rem',
+                    fontSize: '1.1rem',
                     fontWeight: 700,
-                    color: '#3E2723',
-                    fontFamily: "'Poppins', sans-serif"
-                }}>Marine Fishery</span>
+                    color: 'var(--text-on-dark)',
+                    fontFamily: "var(--font-display)",
+                    letterSpacing: '-0.3px'
+                }}>
+                    Marine Fishery
+                </span>
             </Link>
 
-            {/* Main Menu Label */}
+            {/* Section Label */}
             <div style={{
-                fontSize: '0.75rem',
+                fontSize: '0.7rem',
                 textTransform: 'uppercase',
-                letterSpacing: '1px',
-                color: '#8D6E63',
-                marginBottom: '1rem',
+                letterSpacing: '1.5px',
+                color: 'var(--muted)',
+                marginBottom: '0.75rem',
                 paddingLeft: '1rem',
                 fontWeight: 600
-            }}>Main Menu</div>
+            }}>
+                Main Menu
+            </div>
 
-            {/* Menu Items */}
-            <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', flex: 1 }}>
+            {/* Nav Items */}
+            <nav style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1 }}>
                 {menuItems.map((item) => {
                     const isActive = path === item.path;
+                    const isHovered = hoveredItem === item.name;
                     return (
                         <Link
                             key={item.name}
                             to={item.path}
+                            onMouseEnter={() => setHoveredItem(item.name)}
+                            onMouseLeave={() => setHoveredItem(null)}
                             style={{
                                 display: 'flex',
                                 alignItems: 'center',
                                 gap: '12px',
-                                padding: '12px 16px',
-                                borderRadius: '12px',
+                                padding: '11px 16px',
+                                borderRadius: '10px',
                                 textDecoration: 'none',
-                                color: isActive ? '#3E2723' : '#6D4C41',
-                                background: isActive ? '#FFFFFF' : 'transparent',
-                                boxShadow: isActive ? '0 2px 5px rgba(0,0,0,0.05)' : 'none',
+                                color: isActive
+                                    ? 'var(--accent)'
+                                    : isHovered
+                                        ? 'var(--text-on-dark)'
+                                        : 'var(--muted)',
+                                background: isActive
+                                    ? 'rgba(0, 229, 255, 0.1)'
+                                    : isHovered
+                                        ? 'rgba(0, 229, 255, 0.05)'
+                                        : 'transparent',
+                                boxShadow: isActive
+                                    ? 'inset 0 0 0 1px rgba(0, 229, 255, 0.2)'
+                                    : 'none',
                                 fontWeight: isActive ? 600 : 500,
-                                transition: 'all 0.2s ease'
+                                fontSize: '0.9rem',
+                                transition: 'all 0.2s ease',
+                                borderLeft: isActive
+                                    ? '2px solid var(--accent)'
+                                    : '2px solid transparent'
                             }}
                         >
-                            <item.icon size={20} strokeWidth={isActive ? 2.5 : 2} />
+                            <item.icon
+                                size={18}
+                                strokeWidth={isActive ? 2.5 : 2}
+                                style={{ color: isActive ? 'var(--accent)' : 'inherit', flexShrink: 0 }}
+                            />
                             <span>{item.name}</span>
                         </Link>
                     );
                 })}
             </nav>
 
-            {/* Bottom Badge */}
+            {/* Bottom badge */}
             <div style={{
                 marginTop: 'auto',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '12px',
-                padding: '12px',
-                borderTop: '1px solid rgba(0,0,0,0.05)'
+                padding: '12px 8px',
+                borderTop: '1px solid var(--glass-border)'
             }}>
                 <div style={{
                     width: '36px',
                     height: '36px',
                     borderRadius: '50%',
-                    background: '#fff',
+                    background: 'linear-gradient(135deg, var(--accent), var(--accent-violet))',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: '0.8rem',
+                    fontSize: '0.75rem',
                     fontWeight: 700,
-                    color: '#3E2723'
-                }}>EP</div>
+                    color: '#fff',
+                    flexShrink: 0
+                }}>
+                    EP
+                </div>
                 <div>
-                    <div style={{ fontSize: '0.9rem', fontWeight: 600, color: '#3E2723' }}>Enterprise</div>
-                    <div style={{ fontSize: '0.75rem', color: '#8D6E63' }}>v2.4.0 • Online</div>
+                    <div style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-on-dark)' }}>
+                        Enterprise
+                    </div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--muted)' }}>
+                        v2.4.0 • Online
+                    </div>
                 </div>
             </div>
         </aside>

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
+import { motion } from "framer-motion";
+import { BarChart3, TrendingUp, AlertCircle, Thermometer, BrainCircuit, Activity } from "lucide-react";
 import {
     getSpoilageByBatch,
     evaluateSpoilage,
@@ -84,28 +86,40 @@ export default function AnalyticsPage() {
         <div className="logs-page" style={{ padding: "0" }}>
             <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
                 {/* Header */}
-                <div style={{ marginBottom: "2rem" }}>
-                    <h2 style={{ fontSize: "1.8rem", fontWeight: 700, color: "#3E2723", marginBottom: "0.5rem" }}>
-                        Analytics Dashboard
-                    </h2>
-                    <p style={{ color: "#8D6E63" }}>
-                        AI-driven insights for spoilage and pricing
-                    </p>
-                </div>
+                <motion.div
+                    initial={{ opacity: 0, y: -20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    style={{ marginBottom: "2rem", display: 'flex', alignItems: 'center', gap: '12px' }}
+                >
+                    <div style={{ background: 'var(--accent)', padding: '12px', borderRadius: '12px', color: 'var(--bg-dark)' }}>
+                        <BarChart3 size={28} />
+                    </div>
+                    <div>
+                        <h2 style={{ fontSize: "1.8rem", fontWeight: 700, color: "var(--text-on-dark)", marginBottom: "0.2rem" }}>
+                            Analytics Dashboard
+                        </h2>
+                        <p style={{ color: "var(--muted)", margin: 0 }}>
+                            AI-driven insights for spoilage and pricing
+                        </p>
+                    </div>
+                </motion.div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'minmax(300px, 1fr) minmax(300px, 1fr)', gap: '24px' }}>
 
                     {/* Spoilage Prediction Card */}
-                    <div style={{
-                        background: "#fff",
-                        borderRadius: "16px",
-                        padding: "2rem",
-                        boxShadow: "0 4px 12px rgba(0,0,0,0.02)",
-                        border: "1px solid rgba(0,0,0,0.05)",
-                        gridColumn: 'span 2'
-                    }}>
-                        <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#4B2E2B", marginBottom: "1.5rem", display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <i className="fa-solid fa-magnifying-glass-chart" /> Spoilage Prediction by Batch
+                    <motion.div
+                        className="glass-panel"
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: 0.1 }}
+                        style={{
+                            borderRadius: "16px",
+                            padding: "2rem",
+                            gridColumn: 'span 2'
+                        }}
+                    >
+                        <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "var(--accent)", marginBottom: "1.5rem", display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <Activity size={20} /> Spoilage Prediction by Batch
                         </h3>
                         <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
                             <input
@@ -116,96 +130,113 @@ export default function AnalyticsPage() {
                                     flex: 1,
                                     padding: "12px",
                                     borderRadius: "8px",
-                                    border: "1px solid #EAEAEA",
+                                    border: "1px solid var(--glass-border)",
                                     outline: "none",
                                     fontSize: "0.95rem",
-                                    background: "#FAFAFA"
+                                    background: "rgba(0,0,0,0.2)",
+                                    color: "var(--text-on-dark)"
                                 }}
                             />
-                            <button
+                            <motion.button
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
                                 onClick={handleGetSpoilage}
-                                className="btn"
+                                className="glow-edge"
                                 style={{
-                                    background: "#6B3E2E",
-                                    color: "#fff",
+                                    background: "var(--accent)",
+                                    color: "var(--bg-dark)",
                                     padding: "12px 20px",
                                     borderRadius: "8px",
                                     border: "none",
-                                    fontWeight: 600,
+                                    fontWeight: 700,
                                     cursor: "pointer"
                                 }}
                             >
                                 Analyze
-                            </button>
+                            </motion.button>
                         </div>
                         {spoilageResult && (
-                            <div style={{
-                                marginTop: "20px",
-                                padding: "15px",
-                                background: spoilageResult.error ? "#FFEBEE" : "#F1F8E9",
-                                borderRadius: "8px",
-                                border: spoilageResult.error ? "1px solid #FFCDD2" : "1px solid #DCEDC8"
-                            }}>
+                            <motion.div
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                style={{
+                                    marginTop: "20px",
+                                    padding: "20px",
+                                    background: spoilageResult.error ? "rgba(255,107,107,0.1)" : "rgba(0,194,209,0.1)",
+                                    borderRadius: "12px",
+                                    border: spoilageResult.error ? "1px solid rgba(255,107,107,0.3)" : "1px solid rgba(0,194,209,0.3)"
+                                }}
+                            >
                                 {spoilageResult.error ? (
-                                    <p style={{ color: "#D32F2F", margin: 0 }}>Error: {spoilageResult.error}</p>
+                                    <p style={{ color: "var(--error)", margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <AlertCircle size={16} /> Error: {spoilageResult.error}
+                                    </p>
                                 ) : (
                                     <>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                                            <strong>Risk Level:</strong>
-                                            <span style={{ fontWeight: 700, color: spoilageResult.predicted_risk === 'High' ? '#D32F2F' : '#388E3C' }}>{spoilageResult.predicted_risk}</span>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
+                                            <strong style={{ color: 'var(--muted)' }}>Risk Level:</strong>
+                                            <span style={{ fontWeight: 700, color: spoilageResult.predicted_risk === 'High' ? 'var(--error)' : 'var(--success)' }}>
+                                                {spoilageResult.predicted_risk}
+                                            </span>
                                         </div>
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                                            <strong>Confidence:</strong>
-                                            <span>{(spoilageResult.confidence_score * 100).toFixed(1)}%</span>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
+                                            <strong style={{ color: 'var(--muted)' }}>Confidence:</strong>
+                                            <span style={{ color: 'var(--text-on-dark)' }}>{(spoilageResult.confidence_score * 100).toFixed(1)}%</span>
                                         </div>
-                                        <div style={{ marginTop: '10px', paddingTop: '10px', borderTop: '1px solid rgba(0,0,0,0.1)' }}>
-                                            <strong>Recommendation:</strong> {spoilageResult.recommended_action}
+                                        <div style={{ marginTop: '15px', paddingTop: '15px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+                                            <strong style={{ color: 'var(--accent)' }}>Recommendation:</strong> <span style={{ color: 'var(--text-on-dark)' }}>{spoilageResult.recommended_action}</span>
                                         </div>
                                     </>
                                 )}
-                            </div>
+                            </motion.div>
                         )}
-                    </div>
+                    </motion.div>
 
                     {/* Evaluate Spoilage (ML) Card */}
-                    <div style={{
-                        background: "#fff",
-                        borderRadius: "16px",
-                        padding: "2rem",
-                        boxShadow: "0 4px 12px rgba(0,0,0,0.02)",
-                        border: "1px solid rgba(0,0,0,0.05)"
-                    }}>
-                        <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#4B2E2B", marginBottom: "1.5rem" }}>
-                            Evaluate New Data
+                    <motion.div
+                        className="glass-panel"
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.2 }}
+                        style={{
+                            borderRadius: "16px",
+                            padding: "2rem",
+                        }}
+                    >
+                        <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "var(--accent)", marginBottom: "1.5rem", display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <BrainCircuit size={18} /> Evaluate New Data
                         </h3>
                         <form onSubmit={handleEvaluateSpoilage}>
                             <div className="form-group" style={{ marginBottom: "15px" }}>
-                                <label style={{ fontWeight: 600, color: "#5D4037", marginBottom: "8px", display: "block" }}>
-                                    Batch ID <span style={{ color: "#D32F2F" }}>*</span>
+                                <label style={{ fontWeight: 600, color: "var(--muted)", marginBottom: "8px", display: "block" }}>
+                                    Batch ID <span style={{ color: "var(--error)" }}>*</span>
                                 </label>
                                 <input
                                     required
                                     value={evalForm.catch_batch_id}
                                     onChange={(e) => setEvalForm({ ...evalForm, catch_batch_id: e.target.value })}
-                                    style={{ width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid #EAEAEA", outline: "none", background: "#FAFAFA" }}
+                                    style={{ width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid var(--glass-border)", outline: "none", background: "rgba(0,0,0,0.2)", color: 'var(--text-on-dark)' }}
                                 />
                             </div>
                             <div style={{ display: 'flex', gap: '15px' }}>
                                 <div className="form-group" style={{ flex: 1 }}>
-                                    <label style={{ fontWeight: 600, color: "#5D4037", marginBottom: "8px", display: "block" }}>
+                                    <label style={{ fontWeight: 600, color: "var(--muted)", marginBottom: "8px", display: "block" }}>
                                         Avg Temp (°C)
                                     </label>
-                                    <input
-                                        type="number"
-                                        step="0.1"
-                                        required
-                                        value={evalForm.avg_temperature}
-                                        onChange={(e) => setEvalForm({ ...evalForm, avg_temperature: e.target.value })}
-                                        style={{ width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid #EAEAEA", outline: "none", background: "#FAFAFA" }}
-                                    />
+                                    <div style={{ position: 'relative' }}>
+                                        <div style={{ position: 'absolute', left: '10px', top: '12px', color: 'var(--muted)' }}><Thermometer size={16} /></div>
+                                        <input
+                                            type="number"
+                                            step="0.1"
+                                            required
+                                            value={evalForm.avg_temperature}
+                                            onChange={(e) => setEvalForm({ ...evalForm, avg_temperature: e.target.value })}
+                                            style={{ width: "100%", padding: "12px 12px 12px 34px", borderRadius: "8px", border: "1px solid var(--glass-border)", outline: "none", background: "rgba(0,0,0,0.2)", color: 'var(--text-on-dark)' }}
+                                        />
+                                    </div>
                                 </div>
                                 <div className="form-group" style={{ flex: 1 }}>
-                                    <label style={{ fontWeight: 600, color: "#5D4037", marginBottom: "8px", display: "block" }}>
+                                    <label style={{ fontWeight: 600, color: "var(--muted)", marginBottom: "8px", display: "block" }}>
                                         Hours Since Catch
                                     </label>
                                     <input
@@ -214,61 +245,71 @@ export default function AnalyticsPage() {
                                         required
                                         value={evalForm.hours_since_catch}
                                         onChange={(e) => setEvalForm({ ...evalForm, hours_since_catch: e.target.value })}
-                                        style={{ width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid #EAEAEA", outline: "none", background: "#FAFAFA" }}
+                                        style={{ width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid var(--glass-border)", outline: "none", background: "rgba(0,0,0,0.2)", color: 'var(--text-on-dark)' }}
                                     />
                                 </div>
                             </div>
-                            <button
+                            <motion.button
+                                whileHover={{ scale: 1.02 }}
+                                whileTap={{ scale: 0.98 }}
                                 type="submit"
-                                className="btn"
                                 style={{
                                     width: "100%",
                                     marginTop: "20px",
-                                    background: "#4B2E2B",
-                                    color: "#fff",
+                                    background: "transparent",
+                                    color: "var(--accent)",
                                     padding: "12px",
                                     borderRadius: "8px",
-                                    border: "none",
+                                    border: "1px solid var(--accent)",
                                     fontWeight: 600,
-                                    cursor: "pointer"
+                                    cursor: "pointer",
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    gap: '8px'
                                 }}
                             >
-                                Run Evaluation
-                            </button>
+                                <Activity size={18} /> Run Evaluation
+                            </motion.button>
                         </form>
                         {evalResult && (
-                            <div style={{ marginTop: "15px", padding: "10px", background: "#F5F5F5", borderRadius: "8px", fontSize: '0.9rem' }}>
-                                <pre style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{JSON.stringify(evalResult, null, 2)}</pre>
-                            </div>
+                            <motion.div
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                style={{ marginTop: "15px", padding: "15px", background: "rgba(0,0,0,0.4)", borderRadius: "8px", fontSize: '0.9rem', color: 'var(--accent)', border: '1px solid var(--glass-border)', overflowX: 'auto' }}>
+                                <pre style={{ whiteSpace: 'pre-wrap', margin: 0, fontFamily: 'monospace' }}>{JSON.stringify(evalResult, null, 2)}</pre>
+                            </motion.div>
                         )}
-                    </div>
+                    </motion.div>
 
                     {/* Price Recommendation (ML) Card */}
-                    <div style={{
-                        background: "#fff",
-                        borderRadius: "16px",
-                        padding: "2rem",
-                        boxShadow: "0 4px 12px rgba(0,0,0,0.02)",
-                        border: "1px solid rgba(0,0,0,0.05)"
-                    }}>
-                        <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "#4B2E2B", marginBottom: "1.5rem" }}>
-                            Price Recommender
+                    <motion.div
+                        className="glass-panel"
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.3 }}
+                        style={{
+                            borderRadius: "16px",
+                            padding: "2rem",
+                        }}
+                    >
+                        <h3 style={{ fontSize: "1.2rem", fontWeight: 700, color: "var(--accent)", marginBottom: "1.5rem", display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <TrendingUp size={18} /> Price Recommender
                         </h3>
                         <form onSubmit={handleRecommendPrice}>
                             <div className="form-group" style={{ marginBottom: "15px" }}>
-                                <label style={{ fontWeight: 600, color: "#5D4037", marginBottom: "8px", display: "block" }}>
-                                    Species Name <span style={{ color: "#D32F2F" }}>*</span>
+                                <label style={{ fontWeight: 600, color: "var(--muted)", marginBottom: "8px", display: "block" }}>
+                                    Species Name <span style={{ color: "var(--error)" }}>*</span>
                                 </label>
                                 <input
                                     required
                                     value={priceForm.species_name}
                                     onChange={(e) => setPriceForm({ ...priceForm, species_name: e.target.value })}
-                                    style={{ width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid #EAEAEA", outline: "none", background: "#FAFAFA" }}
+                                    style={{ width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid var(--glass-border)", outline: "none", background: "rgba(0,0,0,0.2)", color: 'var(--text-on-dark)' }}
                                 />
                             </div>
                             <div style={{ display: 'flex', gap: '15px', marginBottom: '15px' }}>
                                 <div className="form-group" style={{ flex: 1 }}>
-                                    <label style={{ fontWeight: 600, color: "#5D4037", marginBottom: "8px", display: "block" }}>
+                                    <label style={{ fontWeight: 600, color: "var(--muted)", marginBottom: "8px", display: "block" }}>
                                         Weight (kg)
                                     </label>
                                     <input
@@ -277,11 +318,11 @@ export default function AnalyticsPage() {
                                         required
                                         value={priceForm.catch_weight_kg}
                                         onChange={(e) => setPriceForm({ ...priceForm, catch_weight_kg: e.target.value })}
-                                        style={{ width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid #EAEAEA", outline: "none", background: "#FAFAFA" }}
+                                        style={{ width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid var(--glass-border)", outline: "none", background: "rgba(0,0,0,0.2)", color: 'var(--text-on-dark)' }}
                                     />
                                 </div>
                                 <div className="form-group" style={{ flex: 1 }}>
-                                    <label style={{ fontWeight: 600, color: "#5D4037", marginBottom: "8px", display: "block" }}>
+                                    <label style={{ fontWeight: 600, color: "var(--muted)", marginBottom: "8px", display: "block" }}>
                                         Recent Price
                                     </label>
                                     <input
@@ -290,13 +331,13 @@ export default function AnalyticsPage() {
                                         required
                                         value={priceForm.recent_avg_price}
                                         onChange={(e) => setPriceForm({ ...priceForm, recent_avg_price: e.target.value })}
-                                        style={{ width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid #EAEAEA", outline: "none", background: "#FAFAFA" }}
+                                        style={{ width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid var(--glass-border)", outline: "none", background: "rgba(0,0,0,0.2)", color: 'var(--text-on-dark)' }}
                                     />
                                 </div>
                             </div>
                             <div className="form-group">
-                                <label style={{ fontWeight: 600, color: "#5D4037", marginBottom: "8px", display: "block" }}>
-                                    Demand Index (0-10) <span style={{ color: "#D32F2F" }}>*</span>
+                                <label style={{ fontWeight: 600, color: "var(--muted)", marginBottom: "8px", display: "block" }}>
+                                    Demand Index (0-10) <span style={{ color: "var(--error)" }}>*</span>
                                 </label>
                                 <input
                                     type="number"
@@ -304,33 +345,40 @@ export default function AnalyticsPage() {
                                     required
                                     value={priceForm.demand_index}
                                     onChange={(e) => setPriceForm({ ...priceForm, demand_index: e.target.value })}
-                                    style={{ width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid #EAEAEA", outline: "none", background: "#FAFAFA" }}
+                                    style={{ width: "100%", padding: "12px", borderRadius: "8px", border: "1px solid var(--glass-border)", outline: "none", background: "rgba(0,0,0,0.2)", color: 'var(--text-on-dark)' }}
                                 />
                             </div>
-                            <button
+                            <motion.button
+                                whileHover={{ scale: 1.02 }}
+                                whileTap={{ scale: 0.98 }}
                                 type="submit"
-                                className="btn"
                                 style={{
                                     width: "100%",
                                     marginTop: "20px",
-                                    background: "#4B2E2B",
-                                    color: "#fff",
+                                    background: "var(--accent)",
+                                    color: "var(--bg-dark)",
                                     padding: "12px",
                                     borderRadius: "8px",
                                     border: "none",
-                                    fontWeight: 600,
-                                    cursor: "pointer"
+                                    fontWeight: 700,
+                                    cursor: "pointer",
+                                    display: 'flex',
+                                    justifyContent: 'center',
+                                    gap: '8px'
                                 }}
                             >
-                                Get Price
-                            </button>
+                                <TrendingUp size={18} /> Get Price
+                            </motion.button>
                         </form>
                         {priceResult && (
-                            <div style={{ marginTop: "15px", padding: "10px", background: "#F5F5F5", borderRadius: "8px", fontSize: '0.9rem' }}>
-                                <pre style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{JSON.stringify(priceResult, null, 2)}</pre>
-                            </div>
+                            <motion.div
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                style={{ marginTop: "15px", padding: "15px", background: "rgba(0,0,0,0.4)", borderRadius: "8px", fontSize: '0.9rem', color: 'var(--accent)', border: '1px solid var(--glass-border)', overflowX: 'auto' }}>
+                                <pre style={{ whiteSpace: 'pre-wrap', margin: 0, fontFamily: 'monospace' }}>{JSON.stringify(priceResult, null, 2)}</pre>
+                            </motion.div>
                         )}
-                    </div>
+                    </motion.div>
                 </div>
             </div>
         </div>

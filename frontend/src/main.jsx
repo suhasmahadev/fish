@@ -21,6 +21,7 @@ import AnalyticsPage from "./pages/AnalyticsPage.jsx";
 import NotificationsPage from "./pages/NotificationsPage.jsx";
 import PrivacyPage from "./pages/PrivacyPage.jsx";
 import TermsPage from "./pages/TermsPage.jsx";
+import PerformancePage from "./pages/PerformancePage.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 
 import './styles/theme.css';
@@ -45,6 +46,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
             <Route path="/pricing" element={<LandingPage />} />
             <Route path="/docs" element={<LandingPage />} />
             <Route path="/contact" element={<LandingPage />} />
+            <Route path="/performance" element={<PerformancePage />} />
           </Route>
 
           {/* Dashboard Layout Routes */}

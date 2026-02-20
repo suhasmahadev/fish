@@ -4,6 +4,8 @@ from statistics import mean
 
 from services.marine_service import MarineService
 from repos.marine_repo import MarineRepo
+from agent.decision_engine import DecisionEngine
+from services.orchestration_service import OrchestrationService
 from models.data_models import (
     Vessel,
     Species,
@@ -12,6 +14,8 @@ from models.data_models import (
 
 repo = MarineRepo()
 service = MarineService(repo)
+decision_engine = DecisionEngine()
+orchestration_service = OrchestrationService(service, decision_engine)
 
 
 # ===================================================
@@ -440,3 +444,19 @@ async def vessel_efficiency_ranking() -> Dict:
         "success": True,
         "data": ranking
     }
+
+# ===================================================
+# ORCHESTRATION ENGINE
+# ===================================================
+
+async def orchestrate_batch_decision(batch_id: int) -> Dict:
+    """
+    Evaluates a batch end-to-end to determine if it should be STORED or AUCTIONED.
+    Uses multi-step reasoning: plans, fetches data (capacity, prediction, prices), 
+    calculates expected delayed value vs immediate value, validates, and outputs decision trace.
+    Returns:
+    - decision (STORE or AUCTION)
+    - trace (Structured reasoning trace)
+    - economic_result (Dict with values)
+    """
+    return await orchestration_service.evaluate_batch(batch_id)

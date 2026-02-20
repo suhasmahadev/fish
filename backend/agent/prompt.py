@@ -93,6 +93,14 @@ Use `learn_optimal_risk_threshold`.
 Learns dynamic risk threshold from historical data.
 
 ------------------------------------------------------------
+ORCHESTRATION & ECONOMIC REASONING
+------------------------------------------------------------
+
+21️⃣ Orchestrate Batch Decision
+Use `orchestrate_batch_decision`.
+Performs multi-step reasoning to evaluate if a batch should be STORED or AUCTIONED, yielding a detailed trace of economic calculations.
+
+------------------------------------------------------------
 STORAGE INTELLIGENCE
 ------------------------------------------------------------
 

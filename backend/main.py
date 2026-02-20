@@ -15,6 +15,7 @@ from routers import (
     analytics,
     notifications,
     tts,
+    orchestration,
 )
 
 from services.ml_service import ml_service
@@ -61,6 +62,7 @@ app.include_router(storage.router, prefix="/storage", tags=["Storage"])
 app.include_router(analytics.router, prefix="/analytics", tags=["Analytics"])
 app.include_router(notifications.router, prefix="/notifications", tags=["Notifications"])
 app.include_router(tts.router, prefix="/tts", tags=["TTS"])
+app.include_router(orchestration.router, prefix="/orchestrate", tags=["Orchestration"])
 
 # Mount static files for TTS audio
 app.mount("/static", StaticFiles(directory="static"), name="static")
