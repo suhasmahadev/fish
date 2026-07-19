@@ -63,7 +63,7 @@ class AutomationEngine:
             try:
                 await self.supervisor.monitor_batch(batch.id)
             except Exception as e:
-                # Prevent single batch failure from stopping loop
+           
                 print(
                     f"[AUTOMATION ERROR] Batch {batch.id} failed: {e}"
                 )
